@@ -1,0 +1,121 @@
+/* Header and homepage opening. Colours, type and buttons come from site.css. */
+
+/* ---------- Header ---------- */
+.head { color: var(--fg); position: sticky; top: 0; z-index: 50; height: var(--head); background: #fff; transition: transform 0.35s var(--ease), background-color 0.2s; }
+.head-over { margin-bottom: calc(var(--head) * -1); }
+.head-pale:not(.is-solid, [data-open]) { background: transparent; }
+.head.is-away:not([data-open]) { transform: translateY(-101%); }
+.head-row { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 40px); height: 100%; }
+.head-logo { margin-right: auto; }
+.head-logo img { width: 164px; }
+.logo-light { display: none !important; }
+.head-nav ul { display: flex; gap: clamp(16px, 2vw, 32px); }
+.head-nav li a { position: relative; display: block; padding: 12px 0; font-weight: 550; font-size: 1rem; white-space: nowrap; text-decoration: none; }
+.head-nav li a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; background: currentColor; scale: 0 1; transform-origin: 0 50%; transition: scale 0.2s var(--ease); }
+.head-nav li a:is(:hover, [aria-current])::after { scale: 1 1; }
+.head-nav li a[aria-current] { color: var(--blue); }
+.head-reach { display: none; }
+.head-cta { min-height: 46px; padding-inline: 1.3em; }
+.head-menu { display: none; min-height: 46px; padding: 0 4px; font-weight: 650; }
+/* Clear over a dark picture */
+.head-over:not(.head-pale, .is-solid, [data-open]) { background: transparent; --fg: #fff; --mark: #fff; }
+.head-over:not(.head-pale, .is-solid, [data-open]) .logo-dark { display: none; }
+.head-over:not(.head-pale, .is-solid, [data-open]) .logo-light { display: block !important; }
+.head-over:not(.head-pale, .is-solid, [data-open]) .head-nav a[aria-current] { color: #fff; }
+.head-over:not(.head-pale, .is-solid, [data-open]) .btn { --btn: #fff; --btn-fg: var(--navy); --btn-on: var(--navy); --btn-on-fg: #fff; }
+
+@media (max-width: 1140px) {
+  .head-menu { display: block; }
+  .head-nav { position: absolute; inset: 100% 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; height: calc(100dvh - var(--head)); padding: 20px var(--m) 36px; overflow-y: auto; background: #fff; visibility: hidden; opacity: 0; transition: opacity 0.18s, visibility 0.18s; }
+  [data-open] .head-nav { visibility: visible; opacity: 1; }
+  .head-nav ul { display: grid; gap: 0; }
+  .head-nav li a { width: fit-content; padding: 0.24em 0; font-size: clamp(2rem, 8.4vw, 3.4rem); font-stretch: 112%; font-weight: 600; line-height: 1.12; letter-spacing: -0.035em; }
+  .head-nav li a::after { bottom: 0.2em; height: 3px; }
+  .head-reach { display: grid; gap: 6px; font-weight: 550; font-size: 1.125rem; }
+  .head-reach a { width: fit-content; padding: 6px 0; text-underline-offset: 0.3em; }
+}
+@media (max-width: 900px) { .head-logo img { width: 138px; } }
+
+/* ---------- Opening ----------
+   A film of a website being made, with the words over it. Site.js adds .is-live and runs both
+   with the scroll; until then this is a still page. */
+.hero { position: relative; background: var(--blue); color: #fff; overflow: clip; }
+.hero.is-live { height: 560svh; overflow: visible; }
+.is-live .hero-stage { position: sticky; top: 0; height: 100svh; min-height: 320px; overflow: clip; }
+
+.hero-stage { position: relative; }
+.film { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 320px; overflow: hidden; }
+.film img, .film-view { position: absolute; inset: -1.5%; width: 103%; height: 103%; max-width: none; }
+.film-view { will-change: transform; }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film :is(img, video) { object-fit: cover; object-position: 50% 60%; }
+/* Setting-out lines behind the finished screens. Drawn in the film's own frame and cut around the
+   screens (build-mask is their exact outline), so they sit in the scene. Site.js moves them with the camera. */
+.film-lines { display: none; position: absolute; inset: 0; background: url(/videos/build-lines.svg) 50% 60% / cover no-repeat; mask: url(/videos/build-mask.webp) 50% 60% / cover no-repeat; transform-origin: 50% calc(61.8svh + 0.155 * max(103svh, 57.94vw)); }
+.is-live .film-lines { display: block; }
+.is-tall .film-lines { background-image: url(/videos/build-lines-m.svg); mask-image: url(/videos/build-mask-m.webp); transform-origin: 50% calc(61.8svh + 0.205 * max(103svh, 183.1vw)); }
+.film video { opacity: 0; }
+.film video.is-ready { opacity: 1; }
+.hero-done { display: block; width: 100%; height: auto; }
+.is-live .hero-done { display: none; }
+
+/* Lines rise out of their own edge */
+.rise { display: block; overflow: hidden; padding: 0.06em 0.06em 0.16em; margin: -0.06em 0 -0.16em; }
+.rise > span { display: block; }
+.open .rise > span { animation: line-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+.open .rise + .rise > span { animation-delay: 0.22s; }
+@keyframes line-up { from { transform: translateY(118%) rotate(3deg); } }
+.hero h1, .say { font-stretch: 112%; font-weight: 600; line-height: 1; letter-spacing: -0.05em; white-space: nowrap; text-align: center; }
+.hero h1 { font-size: min(8.6vw, 17svh, 10.4rem); }
+.say { font-size: min(5.6vw, 13svh, 6.6rem); }
+
+.open { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100svh; padding: var(--head) var(--m) 8svh; text-align: center; }
+/* Quiets the drawing where the words sit, so no line runs through them */
+.open-calm { position: absolute; z-index: -1; inset: calc(var(--head) * 0.5) 50% 0 auto; width: min(100vw, 170svh); translate: 50% 0; background: radial-gradient(closest-side, var(--blue) 0 52%, color-mix(in srgb, var(--blue) 86%, transparent) 64%, color-mix(in srgb, var(--blue) 50%, transparent) 78%, color-mix(in srgb, var(--blue) 16%, transparent) 90%, transparent); }
+.open-more { display: flex; flex-direction: column; align-items: center; animation: more-in 0.9s var(--ease) 0.75s both; }
+.open-more p { max-width: 27em; margin: clamp(14px, 3svh, 30px) 0 clamp(18px, 3.4svh, 34px); font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.4; font-weight: 500; text-wrap: balance; }
+.open .row { justify-content: center; }
+@keyframes more-in { from { opacity: 0; translate: 0 22px; } }
+
+.says { position: relative; z-index: 2; display: grid; gap: 6svh; padding: 8svh var(--m); }
+.is-live .says { position: absolute; inset: 0; place-content: center; padding-block: 0; pointer-events: none; }
+.is-live .say { grid-area: 1 / 1; }
+
+/* The last statement and what follows from it. --room is the clear blue above the main screen
+   in the film's final frame, so the group is always centred in it. */
+.finale { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.finale-label { font-size: clamp(0.8125rem, 0.95vw, 1rem); font-weight: 600; line-height: 1.3; letter-spacing: 0.1em; margin-bottom: clamp(8px, 1.7svh, 18px); }
+.finale-text { max-width: 34em; margin-top: clamp(8px, 1.9svh, 22px); font-size: clamp(1.0625rem, 1.45vw, 1.5rem); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.finale-cta { margin-top: clamp(12px, 2.3svh, 28px); pointer-events: auto; }
+.is-live .finale { --room: calc(60svh - 0.18 * max(100svh, 56.25vw)); position: absolute; inset: 0 0 auto; height: var(--room); justify-content: center; padding: 1.5svh var(--m) 0; }
+.is-live .finale .say { font-size: min(4.8vw, var(--room) * 0.18); }
+.is-live.is-tall .finale { --room: calc(60svh - 0.07 * max(100svh, 177.8vw)); padding-top: 5svh; }
+.is-live.is-tall .finale .say { font-size: min(9.8vw, var(--room) * 0.17); }
+@media (max-height: 720px) and (min-aspect-ratio: 1/1) {
+  .is-live .finale { padding-top: 0; }
+  .is-live .finale-text { font-size: 1.0625rem; }
+  .is-live .finale-cta .btn { min-height: 44px; padding-block: 0; }
+}
+@media (max-height: 600px) and (min-aspect-ratio: 1/1) {
+  .is-live .finale .say { font-size: min(4.8vw, var(--room) * 0.2); }
+  .is-live .finale .say .rise { display: inline-block; vertical-align: bottom; }
+  .is-live .finale-label { margin-bottom: 4px; font-size: 0.75rem; }
+  .is-live .finale-text { margin-top: 4px; font-size: 1rem; }
+  .is-live .finale .say .rise + .rise { margin-left: -0.14em; }
+  .is-live .finale-cta { margin-top: 8px; }
+}
+
+/* Upright screens have their own cut of the film */
+@media (max-aspect-ratio: 1/1) {
+  .hero h1 { font-size: min(15.4vw, 11svh); }
+  .say { font-size: min(9.8vw, 9svh); }
+  .open-calm { width: 170vw; inset-block: 0 32svh; }
+  .open { justify-content: flex-start; padding-top: calc(var(--head) + 5svh); }
+}
+@media (max-width: 640px) { .open .row { flex-wrap: nowrap; gap: 10px; width: 100%; } .open .btn { flex: 1; padding-inline: 0.7em; } }
+@media (max-width: 359px) { .open .btn { font-size: 0.9375rem; padding-inline: 0.4em; min-height: 48px; } }
+/* Short windows and phones held sideways */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .open-more p { margin: 8px 0 12px; font-size: 1rem; line-height: 1.3; }
+  .open .btn { min-height: 44px; }
+}
