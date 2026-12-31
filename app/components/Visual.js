@@ -7,11 +7,11 @@ import { MapDrawing } from './SystemMap';
   Development shows real websites. Posters appear only under design, social and marketing.
   Anything drawn to explain an idea says so in its caption.
 */
-const GROUND = { web: 'blue', app: 'ice', marketing: 'mist', google: 'navy', meta: 'ice', graphic: 'navy', ai: 'navy', seo: 'ice', social: 'mist', growth: 'blue' };
+const GROUND = { web: 'stone', app: 'sage', marketing: 'clay', google: 'ivory', meta: 'sage', graphic: 'slate', ai: 'slate', seo: 'ivory', social: 'clay', growth: 'sage' };
 export const groundOf = (id) => GROUND[id] || GROUND.web;
 
-const NAVY = '#071233', BLUE = '#1746f5', MIST = '#c9d2e3', ICE = '#e9edf4';
-const T = ({ s = 20, w = 500, f = NAVY, ...p }) => <text fontSize={s} fontWeight={w} fill={f} {...p} />;
+const INK = '#26282c', BLUE = '#1746f5', STONE = '#e3ded4', IVORY = '#f2eee5';
+const T = ({ s = 20, w = 500, f = INK, ...p }) => <text fontSize={s} fontWeight={w} fill={f} {...p} />;
 const Tag = (p) => <text className="tag" {...p} />;
 
 /* A concept app, drawn finished and as its layout. */
@@ -25,20 +25,20 @@ const AppShot = () => (
     <circle cx="346" cy="178" r="9" fill="#fff" />
     {['Orders', 'Messages', 'Reports', 'Settings'].map((n, i) => (
       <g key={n} transform={`translate(24 ${362 + i * 76})`}>
-        <rect width="52" height="52" rx="12" fill={i === 0 ? NAVY : i === 1 ? BLUE : MIST} />
-        <T x="70" y="33" s="21" w="600">{n}</T><path d="M328 18l8 8-8 8" fill="none" stroke={NAVY} strokeWidth="3" />
+        <rect width="52" height="52" rx="12" fill={i === 0 ? INK : i === 1 ? BLUE : STONE} />
+        <T x="70" y="33" s="21" w="600">{n}</T><path d="M328 18l8 8-8 8" fill="none" stroke={INK} strokeWidth="3" />
       </g>
     ))}
-    <rect y="690" width="390" height="90" fill={ICE} />
-    {[70, 153, 237, 320].map((x, i) => <circle key={x} cx={x} cy="728" r="13" fill={i ? '#94a3c2' : BLUE} />)}
+    <rect y="690" width="390" height="90" fill={IVORY} />
+    {[70, 153, 237, 320].map((x, i) => <circle key={x} cx={x} cy="728" r="13" fill={i ? '#a9a598' : BLUE} />)}
   </svg>
 );
 const AppLines = () => (
   <svg viewBox="0 0 390 780" className="wire">
-    <Tag x="28" y="54">Header</Tag><rect x="24" y="60" width="342" height="44" /><T x="24" y="92" s="34" w="650" f="#fff">Overview</T>
+    <Tag x="28" y="54">Header</Tag><rect x="24" y="60" width="342" height="44" /><T x="24" y="92" s="34" w="650" f={BLUE}>Overview</T>
     <rect x="24" y="120" width="342" height="214" rx="16" /><Tag x="36" y="140">Chart</Tag><path d="M24 120L366 334M366 120L24 334" opacity="0.4" />
     {['Orders', 'Messages', 'Reports', 'Settings'].map((n, i) => (
-      <g key={n} transform={`translate(24 ${362 + i * 76})`}><rect width="342" height="60" y="-4" /><rect width="52" height="52" rx="12" /><T x="70" y="33" s="21" w="600" f="#fff">{n}</T></g>
+      <g key={n} transform={`translate(24 ${362 + i * 76})`}><rect width="342" height="60" y="-4" /><rect width="52" height="52" rx="12" /><T x="70" y="33" s="21" w="600" f={BLUE}>{n}</T></g>
     ))}
     <rect y="690" width="390" height="90" /><Tag x="8" y="708">Navigation</Tag>
     {[70, 153, 237, 320].map((x) => <circle key={x} cx={x} cy="728" r="13" />)}
@@ -49,27 +49,27 @@ const AppLines = () => (
 const SearchShot = ({ ad }) => (
   <svg viewBox="0 0 720 440">
     <rect width="720" height="440" fill="#fff" />
-    <rect x="36" y="34" width="648" height="66" rx="33" fill={ICE} />
+    <rect x="36" y="34" width="648" height="66" rx="33" fill={IVORY} />
     <T x="66" y="75" s="23">web development company in Dehradun</T>
     <circle cx="640" cy="64" r="11" fill="none" stroke={BLUE} strokeWidth="4" /><path d="M648 72l9 9" stroke={BLUE} strokeWidth="4" />
     {ad && <T x="36" y="150" s="18" w="650">Sponsored</T>}
     <g transform={`translate(0 ${ad ? 28 : 0})`}>
-      <T x="36" y="156" s="20" w="600">Amirait</T><T x="36" y="182" s="17" f="#465273">www.amirait.com</T>
+      <T x="36" y="156" s="20" w="600">Amirait</T><T x="36" y="182" s="17" f="#595b60">www.amirait.com</T>
       <T x="36" y="228" s="31" w="600" f={BLUE}>Website Development and Design</T>
-      <T x="36" y="266" s="20" f="#465273">We craft visually stunning and highly functional</T>
-      <T x="36" y="294" s="20" f="#465273">websites that resonate with your brand’s identity.</T>
+      <T x="36" y="266" s="20" f="#595b60">We craft visually stunning and highly functional</T>
+      <T x="36" y="294" s="20" f="#595b60">websites that resonate with your brand’s identity.</T>
       <T x="36" y="348" s="20" w="600" f={BLUE}>Services</T><T x="160" y="348" s="20" w="600" f={BLUE}>Testimonials</T><T x="320" y="348" s="20" w="600" f={BLUE}>Contact</T>
     </g>
   </svg>
 );
 const SearchLines = ({ ad }) => (
   <svg viewBox="0 0 720 440" className="wire">
-    <rect x="36" y="34" width="648" height="66" rx="33" /><Tag x="66" y="28">Search term</Tag><T x="66" y="75" s="23" f="#fff">web development company in Dehradun</T>
+    <rect x="36" y="34" width="648" height="66" rx="33" /><Tag x="66" y="28">Search term</Tag><T x="66" y="75" s="23" f={BLUE}>web development company in Dehradun</T>
     <g transform={`translate(0 ${ad ? 28 : 0})`}>
-      <Tag x="560" y="156">{ad ? 'Display address' : 'Site name'}</Tag><rect x="30" y="134" width="654" height="56" /><T x="36" y="156" s="20" w="600" f="#fff">Amirait</T><T x="36" y="182" s="17" f="#fff">www.amirait.com</T>
-      <Tag x="560" y="214">{ad ? 'Ad headline' : 'Page title'}</Tag><rect x="30" y="196" width="654" height="44" /><T x="36" y="228" s="31" w="600" f="#fff">Website Development and Design</T>
-      <Tag x="560" y="262">{ad ? 'Ad text' : 'Description'}</Tag><rect x="30" y="246" width="654" height="58" /><T x="36" y="266" s="20" f="#fff">We craft visually stunning and highly functional</T><T x="36" y="294" s="20" f="#fff">websites that resonate with your brand’s identity.</T>
-      <Tag x="560" y="344">{ad ? 'Ad links' : 'Site links'}</Tag><rect x="30" y="322" width="654" height="40" /><T x="36" y="348" s="20" w="600" f="#fff">Services</T><T x="160" y="348" s="20" w="600" f="#fff">Testimonials</T><T x="320" y="348" s="20" w="600" f="#fff">Contact</T>
+      <Tag x="560" y="156">{ad ? 'Display address' : 'Site name'}</Tag><rect x="30" y="134" width="654" height="56" /><T x="36" y="156" s="20" w="600" f={BLUE}>Amirait</T><T x="36" y="182" s="17" f={BLUE}>www.amirait.com</T>
+      <Tag x="560" y="214">{ad ? 'Ad headline' : 'Page title'}</Tag><rect x="30" y="196" width="654" height="44" /><T x="36" y="228" s="31" w="600" f={BLUE}>Website Development and Design</T>
+      <Tag x="560" y="262">{ad ? 'Ad text' : 'Description'}</Tag><rect x="30" y="246" width="654" height="58" /><T x="36" y="266" s="20" f={BLUE}>We craft visually stunning and highly functional</T><T x="36" y="294" s="20" f={BLUE}>websites that resonate with your brand’s identity.</T>
+      <Tag x="560" y="344">{ad ? 'Ad links' : 'Site links'}</Tag><rect x="30" y="322" width="654" height="40" /><T x="36" y="348" s="20" w="600" f={BLUE}>Services</T><T x="160" y="348" s="20" w="600" f={BLUE}>Testimonials</T><T x="320" y="348" s="20" w="600" f={BLUE}>Contact</T>
     </g>
   </svg>
 );
@@ -82,17 +82,17 @@ const Growth = () => (
     <path d="M20 440V20M20 440H620" />
     <path className="growth-line" d="M20 440L210 330L400 210L600 60" />
     {[[210, 330, 'Key markets'], [400, 210, 'Partnerships'], [600, 60, 'Tailored strategy']].map(([x, y, n]) => (
-      <g key={n}><path d={`M${x} ${y}V440`} strokeDasharray="6 7" /><circle cx={x} cy={y} r="11" fill="#fff" /><T x={x - 20} y={y - 14} s="25" w="600" f="#fff" textAnchor="end">{n}</T></g>
+      <g key={n}><path d={`M${x} ${y}V440`} strokeDasharray="6 7" /><circle cx={x} cy={y} r="11" fill="#fff" /><T x={x - 20} y={y - 14} s="25" w="600" f={INK} textAnchor="end">{n}</T></g>
     ))}
   </svg>
 );
 
 const VISUALS = {
-  web: (still) => <div className="vis-web"><SiteCompare id="kedari" still={still} at={30} /><SiteCompare id="lotus" phone still at={0} sizes="16vw" /></div>,
-  app: (still) => <Compare className="cmp-phone vis-app" still={still} at={36} label="Concept app: move between the layout and the finished screen" lines={<AppLines />} shot={<AppShot />} />,
+  web: (still) => <div className="vis-web"><SiteCompare id="kedari" still={still} at={12} /><SiteCompare id="lotus" phone still at={0} sizes="16vw" /></div>,
+  app: (still) => <Compare className="cmp-phone vis-app" still={still} at={22} label="Concept app: move between the layout and the finished screen" lines={<AppLines />} shot={<AppShot />} />,
   google: (still) => <Compare className="cmp-search" still={still} at={18} label="Example search ad: move between its parts and the finished ad" lines={<SearchLines ad />} shot={<SearchShot ad />} />,
-  seo: (still) => <Compare className="cmp-search" still={still} at={30} label="Example search result: move between its parts and the finished result" lines={<SearchLines />} shot={<SearchShot />} />,
-  ai: (still) => (still ? <MapDrawing /> : <SiteCompare id="ai" at={26} />),
+  seo: (still) => <Compare className="cmp-search" still={still} at={18} label="Example search result: move between its parts and the finished result" lines={<SearchLines />} shot={<SearchShot />} />,
+  ai: (still) => (still ? <MapDrawing /> : <SiteCompare id="ai" at={12} />),
   growth: () => <Growth />,
   marketing: (still) => <div className="vis-arts vis-three"><Art still={still} src="mountain-hikes-adventure" alt="Adventure campaign artwork for Mountain Hikes India" /><Art still={still} src="yogatalk-event" alt="Event artwork for Yoga Talk" /><Art still={still} src="kedari-kedarnath" alt="Kedarnath campaign artwork for Kedari Adventure" /></div>,
   social: (still) => <div className="vis-arts vis-two"><Art still={still} src="yogatalk-inner-peace" alt="Social media artwork for Yoga Talk" /><Art still={still} src="tehri-watersports" alt="Social media artwork for Tehri Adventure Watersports" /></div>,

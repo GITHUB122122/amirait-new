@@ -17,7 +17,7 @@ const phone = contact.phones[0];
 export default function AiServices() {
   return (
     <Shell current="ai" over>
-      <section className="sheet on-blue" aria-labelledby="ax-title">
+      <section className="sheet on-ivory" aria-labelledby="ax-title">
         <div className="sheet-copy">
           <h1 id="ax-title" className="t0">AI solutions for your business</h1>
           <p className="lead">We build intelligent automation, AI chatbots, content generation and custom AI solutions tailored to your business.</p>
@@ -29,7 +29,7 @@ export default function AiServices() {
         <div className="sheet-art"><Visual id="ai" /></div>
       </section>
 
-      <section className="band on-navy" aria-labelledby="flow-title">
+      <section className="band on-slate" aria-labelledby="flow-title">
         <div className="wide">
           <div className="pair">
             <h2 id="flow-title" className="t1">What we can automate</h2>
@@ -40,7 +40,7 @@ export default function AiServices() {
       </section>
 
       {/* Retrieve versus create: an illustration of the difference, not a live model */}
-      <section className="band on-ice" aria-labelledby="what-title">
+      <section className="band on-ivory" aria-labelledby="what-title">
         <div className="wide pair pair-top">
           <div>
             <h2 id="what-title" className="t1">What makes generative AI different?</h2>
@@ -78,7 +78,7 @@ export default function AiServices() {
         </div>
       </section>
 
-      <section className="band on-navy" aria-labelledby="sol-title">
+      <section className="band on-sage" aria-labelledby="sol-title">
         <div className="wide">
           <h2 className="t2" id="sol-title">AI solutions we build</h2>
           <ul className="names">{aiSite.solutions.map((s) => <li key={s}>{s}</li>)}</ul>

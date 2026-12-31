@@ -15,7 +15,7 @@ export default async function About() {
 
   return (
     <Shell current="about" over>
-      <section className="open open-over on-blue" aria-labelledby="ab-title">
+      <section className="open open-over on-sage" aria-labelledby="ab-title">
         <div className="wide">
           <h1 id="ab-title" className="t0">We deliver solutions, not just services.</h1>
           <p className="say">
@@ -35,7 +35,7 @@ export default async function About() {
         </div>
       </section>
 
-      <section className="band on-navy" aria-labelledby="cap-title">
+      <section className="band on-ivory" aria-labelledby="cap-title">
         <div className="wide">
           <h2 id="cap-title" className="t1">What we do</h2>
           <ul className="names">

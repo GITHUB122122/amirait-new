@@ -1,4 +1,4 @@
-<!-- ## Creative Frontend Design Standards
+## Creative Frontend Design Standards
 
 Use the frontend-design skill for new website designs and major redesigns.
 
@@ -159,4 +159,4 @@ Apply these principles contextually rather than forcing every technique into eve
 - Ensure navigation, buttons, links and interactive elements work as intended.
 - Avoid decorative controls that have no functionality.
 - Preserve essential content and business requirements.
-- Clearly distinguish demo functionality from production functionality. -->
+- Clearly distinguish demo functionality from production functionality.

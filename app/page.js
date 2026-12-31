@@ -21,8 +21,8 @@ export default async function Home() {
       <section className="band" id="services" aria-labelledby="services-title">
         <div className="wide">
           <div className="pair">
-            <h2 id="services-title" className="t1">We solve IT problems with technology</h2>
-            <p className="lead">We go beyond standard IT services, with tailored solutions that fit your business goals and help you grow.</p>
+            <h2 id="services-title" className="t1">Beyond standard IT, built around your business</h2>
+            <p className="lead">Tailored solutions in web, apps, AI, marketing and design that align with your goals and help you grow.</p>
           </div>
           <ul className="index" data-index>
             {[...services, aiService, ...moreServices].map((s, i) => (
@@ -39,11 +39,11 @@ export default async function Home() {
       </section>
 
       {/* AI AND AUTOMATION: the map connects as each service is read */}
-      <section className="band on-navy" id="automation" aria-labelledby="auto-title">
+      <section className="band on-slate" id="automation" aria-labelledby="auto-title">
         <div className="wide">
           <div className="pair">
-            <h2 id="auto-title" className="t1">AI and automation that connect your business</h2>
-            <p className="lead">We link the tools you already use, so routine work happens by itself and information is always where you need it.</p>
+            <h2 id="auto-title" className="t1">Let routine work run itself</h2>
+            <p className="lead">We use AI and automation to link the tools you already have, so information is always where you need it.</p>
           </div>
           <SystemMap />
           <p className="after"><a className="btn" href="/ai-services">Explore AI services</a></p>
@@ -51,10 +51,10 @@ export default async function Home() {
       </section>
 
       {/* WORK: websites first, then campaign artwork, each labelled as what it is */}
-      <section className="band on-ice" id="work" aria-labelledby="work-title">
+      <section className="band on-ivory" id="work" aria-labelledby="work-title">
         <div className="wide">
           <div className="pair">
-            <h2 id="work-title" className="t1">Websites we have built</h2>
+            <h2 id="work-title" className="t1">Websites that feel like the brands behind them</h2>
             <p className="lead">Drag the line on any screen to see the structure behind the finished website.</p>
           </div>
           <WebsiteStrip />
@@ -62,20 +62,22 @@ export default async function Home() {
         </div>
       </section>
       {work.length > 0 && (
-        <section className="band" aria-labelledby="art-title">
+        <section className="band band-slim" aria-labelledby="art-title">
           <div className="wide">
             <div className="pair">
-              <h2 id="art-title" className="t1">Design for campaigns and social media</h2>
-              <p className="lead">Posters, offers and social artwork our designers have made for clients.</p>
+              <h2 id="art-title" className="t2">Campaigns that catch the eye</h2>
+              <div>
+                <p>Posters, offers and social artwork our designers have made for clients.</p>
+                <p><a className="link" href="/work#artwork">See all campaign artwork</a></p>
+              </div>
             </div>
-            <Projects work={work} />
-            <p className="after"><a className="link" href="/work#artwork">See all campaign artwork</a></p>
+            <Projects work={work} row />
           </div>
         </section>
       )}
 
       {/* ABOUT */}
-      <section className="band about on-ice" id="about" aria-labelledby="about-title">
+      <section className="band about on-ivory" id="about" aria-labelledby="about-title">
         <div className="wide">
           <h2 id="about-title" className="vh">About Amirait</h2>
           <p className="say">
@@ -86,13 +88,13 @@ export default async function Home() {
           <Brands />
         </div>
       </section>
-      <Steps className="band-tight on-ice" />
+      <Steps className="band-tight on-ivory" />
 
       {/* TESTIMONIALS */}
-      <section className="band on-navy" id="reviews" aria-labelledby="reviews-title">
+      <section className="band on-clay" id="reviews" aria-labelledby="reviews-title">
         <div className="wide">
           <div className="pair">
-            <h2 id="reviews-title" className="t1">What clients say</h2>
+            <h2 id="reviews-title" className="t1">In our clients’ words</h2>
             <p className="lead">Rated {company.rating.score} on average from {company.rating.count} Google reviews.</p>
           </div>
           <VideoStories items={videos} />
@@ -111,7 +113,7 @@ export default async function Home() {
 
       {/* CONTACT */}
       <section className="contact" id="contact" aria-labelledby="contact-title">
-        <div className="contact-lead on-blue">
+        <div className="contact-lead on-stone">
           <h2 id="contact-title" className="t1">Tell us about your project</h2>
           <ContactDetails />
         </div>

@@ -30,8 +30,8 @@ export default function SiteCompare({ id, phone = false, still, at, sizes, class
       at={at}
       className={`${phone ? 'cmp-phone' : 'cmp-desk'} ${className}`}
       label={`${site.name}: move between the page structure and the finished website`}
-      lines={<Image src={`${src}-lines.webp`} {...size} alt="" sizes={fit} />}
-      shot={<Image src={`${src}.webp`} {...size} alt={still ? '' : `${site.name} website${phone ? ' on a phone' : ''}`} sizes={fit} />}
+      lines={<Image src={`${src}-lines.webp`} {...size} alt="" sizes={fit} data-early />}
+      shot={<Image src={`${src}.webp`} {...size} alt={still ? '' : `${site.name} website${phone ? ' on a phone' : ''}`} sizes={fit} data-early />}
     />
   );
 }

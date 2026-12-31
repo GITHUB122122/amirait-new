@@ -10,7 +10,6 @@ export default async function Login() {
   return (
     <main className="adm-login">
       <div className="adm-login-sheet">
-        <i className="crop c1" /><i className="crop c2" /><i className="crop c3" /><i className="crop c4" />
         <Image src="/brand/amirait-logo.png" width={640} height={170} alt="Amirait" priority />
         <h1>Sign in to the admin</h1>
         <LoginForm />

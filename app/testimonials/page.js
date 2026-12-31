@@ -14,10 +14,10 @@ export default async function Testimonials() {
   const [reviews, videos] = await Promise.all([getReviews(), getVideos()]);
   return (
     <Shell current="testimonials">
-      <section className="open on-navy" aria-labelledby="ts-title">
+      <section className="open on-clay" aria-labelledby="ts-title">
         <div className="wide">
           <div className="pair">
-            <h1 id="ts-title" className="t0">What clients say</h1>
+            <h1 id="ts-title" className="t0">In our clients’ words</h1>
             <p className="lead">
               Rated {company.rating.score} on average from {company.rating.count} Google reviews.{' '}
               <a className="link" href={company.googleReviews} rel="noopener" target="_blank">Read them on Google</a>

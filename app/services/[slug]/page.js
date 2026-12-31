@@ -29,7 +29,7 @@ export default async function ServicePage({ params }) {
   const quoteHref = `/contact?service=${encodeURIComponent(s.id)}`;
 
   return (
-    <Shell current="services" over={ground === 'blue' || ground === 'navy' ? true : 'light'}>
+    <Shell current="services" over>
       <section className={`sheet on-${ground}`} aria-labelledby="sd-title">
         <div className="sheet-copy">
           <nav className="crumbs" aria-label="Breadcrumb"><a href="/services">Services</a><span aria-hidden="true">/</span><span aria-current="page">{s.name}</span></nav>
@@ -63,16 +63,16 @@ export default async function ServicePage({ params }) {
 
       {/* Development is shown with websites, never with posters */}
       {s.sketch === 'web' && (
-        <section className="band on-ice" aria-labelledby="sd-sites-title">
+        <section className="band on-ivory" aria-labelledby="sd-sites-title">
           <div className="wide">
-            <h2 id="sd-sites-title" className="t1">Websites we have built</h2>
+            <h2 id="sd-sites-title" className="t1">Websites that feel like the brands behind them</h2>
             <WebsiteStrip />
             <p className="after"><a className="btn" href="/work">See all our work</a></p>
           </div>
         </section>
       )}
       {s.work && ['marketing', 'meta', 'graphic'].includes(s.sketch) && work.length > 0 && (
-        <section className="band on-ice" aria-labelledby="sd-work-title">
+        <section className="band on-ivory" aria-labelledby="sd-work-title">
           <div className="wide">
             <h2 id="sd-work-title" className="t1">Artwork by our designers</h2>
             <Projects work={work.slice(0, 2)} />

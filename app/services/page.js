@@ -18,8 +18,8 @@ export default async function Services() {
     <Shell current="services">
       <section className="open" aria-labelledby="si-title">
         <div className="wide pair">
-          <h1 id="si-title" className="t0">Our services</h1>
-          <p className="lead">Development, AI, marketing and design from one team, tailored to your business goals.</p>
+          <h1 id="si-title" className="t0">Services shaped around your goals</h1>
+          <p className="lead">Development, AI, marketing and design from one team.</p>
         </div>
       </section>
 
@@ -37,7 +37,7 @@ export default async function Services() {
         ))}
       </div>
 
-      <section className="band on-navy" aria-labelledby="more-title">
+      <section className="band on-stone" aria-labelledby="more-title">
         <div className="wide">
           <h2 id="more-title" className="t2">We also help with</h2>
           <ul className="names">{moreCapabilities.map((m) => <li key={m}>{m}</li>)}</ul>

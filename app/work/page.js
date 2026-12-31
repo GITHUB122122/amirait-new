@@ -12,13 +12,13 @@ export default async function Work() {
   const work = await getWork();
   return (
     <Shell current="work">
-      <section className="open on-blue open-work" aria-labelledby="wk-title">
+      <section className="open open-work on-stone" aria-labelledby="wk-title">
         <div className="wide pair">
-          <h1 id="wk-title" className="t0">Our work</h1>
+          <h1 id="wk-title" className="t0">Built for real businesses</h1>
           <p className="lead">Websites we have designed and developed, and campaign artwork from our design team.</p>
         </div>
       </section>
-      <section className="band on-ice" id="websites" aria-labelledby="ws-title">
+      <section className="band on-ivory" id="websites" aria-labelledby="ws-title">
         <div className="wide">
           <h2 id="ws-title" className="t1">Websites</h2>
           <Websites />

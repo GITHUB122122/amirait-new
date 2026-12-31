@@ -20,7 +20,7 @@ export default function Nav({ items }) {
     <header className="adm-side" data-open={open} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       <div className="adm-side-top">
         <a href="/admin" className="adm-brand" aria-label="Amirait admin, overview">
-          <Image src="/brand/amirait-logo-light.png" width={640} height={170} alt="" priority />
+          <Image src="/brand/amirait-logo.png" width={640} height={170} alt="" priority />
         </a>
         <button type="button" className="adm-menu" aria-expanded={open} aria-controls="adm-nav" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
       </div>

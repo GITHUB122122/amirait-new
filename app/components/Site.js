@@ -44,7 +44,7 @@ export default function Site() {
     let lastY = scrollY;
     const onScroll = () => {
       const y = scrollY;
-      header.classList.toggle('is-solid', y > 40);
+      header.classList.toggle('is-solid', y > 30);
       if (Math.abs(y - lastY) > 6) {
         header.classList.toggle('is-away', y > lastY && y > 300 && !header.contains(document.activeElement));
         lastY = y;
@@ -53,6 +53,16 @@ export default function Site() {
     on(window, 'scroll', onScroll, { passive: true });
     on(header, 'focusin', () => header.classList.remove('is-away'));
     onScroll();
+
+    /* ---------- Artwork: fetched well before it is reached, so a fast scroll never meets a gap ---------- */
+    const early = $$('img[data-early]');
+    if (early.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) { en.target.loading = 'eager'; io.unobserve(en.target); } });
+      }, { rootMargin: '3500px 0px' });
+      early.forEach((img) => io.observe(img));
+      off.push(() => io.disconnect());
+    }
 
     /* ---------- Homepage opening: a website is made behind the words ---------- */
     let alive = true;
@@ -74,11 +84,37 @@ export default function Site() {
       hero.classList.toggle('is-tall', tall);
       const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
 
-      // The film: it draws the layout by itself up to PLAN seconds, then the scroll takes over.
-      const PLAN = 1.4;
-      const film = { at: PLAN };
-      const stopFilm = runFilm(gsap, film, PLAN, tall);
-      tl.to(film, { at: 9.95, duration: 8.2 }, 0);
+      // The scene: its layout draws itself on arrival, then the scroll sets each real part in
+      // place, brings up the colour and pulls the camera back. Everything is a plain transform.
+      const cam = $('[data-cam]', hero);
+      const draw = gsap.fromTo('[data-draw]', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.2, ease: 'power2.inOut' });
+      const near = (at) => () => innerHeight * (at + 0.015) - cam.offsetTop; // puts the middle screen at this height
+      const full = 0.625; // hero.css lays the scene out 1.6 times larger
+      const back = tall ? 0.96 : 0.955;
+      tl.fromTo(cam, { scale: full * (tall ? 3 : 2.55), y: near(tall ? 0.74 : 0.61), rotationX: 14, rotationY: -10, rotation: -2, transformPerspective: 2600 }, { scale: full * (tall ? 2.5 : 2.15), y: near(0.5), rotationX: 5, rotationY: 9, rotation: 1.5, duration: 3.4, ease: 'sine.inOut' }, 0)
+        .to(cam, { scale: full * back, y: 0, rotationX: 0, rotationY: 0, rotation: 0, duration: 2.8, ease: 'power2.inOut' }, 3.4)
+        .to(cam, { scale: full, duration: 2, ease: 'sine.out' }, 6.2)
+        .fromTo('[data-lines]', { scale: back }, { scale: 1, duration: 2, ease: 'sine.out' }, 6.2)
+        .fromTo('[data-photo]', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power1.inOut' }, 0.9)
+        .fromTo('[data-veil]', { opacity: 0 }, { opacity: 0.7, duration: 0.9 }, 0.9)
+        .to('[data-veil]', { opacity: 0, duration: 1.2, ease: 'power1.inOut' }, 3.6)
+        .fromTo('[data-shell]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 3.4);
+      $$('[data-fill]', hero).forEach((el, i) => tl.fromTo(el, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power1.inOut' }, 4.7 + i * 0.25));
+      $$('[data-phone]', hero).forEach((el, i) => tl.fromTo(el, { autoAlpha: 0, yPercent: 40 }, { autoAlpha: 1, yPercent: 0, duration: 0.9, ease: 'power3.out' }, 5.7 + i * 0.2));
+      Object.entries({ bar: 1.6, logo: 2, nav: 2.2, call: 2.6, title: 3.8, sub: 4.05 }).forEach(([part, at]) => {
+        tl.fromTo(`[data-part="${part}"]`, { autoAlpha: 0, y: part === 'bar' ? -70 : 60, scale: part === 'bar' ? 1 : 1.3 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: 'power3.out' }, at);
+      });
+
+      // The view leans slightly with the pointer.
+      const view = $('[data-view]', hero);
+      const lean = { duration: 0.9, ease: 'power3.out' };
+      const leanX = gsap.quickTo(view, 'x', lean);
+      const leanY = gsap.quickTo(view, 'y', lean);
+      on(window, 'pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        leanX((0.5 - e.clientX / innerWidth) * innerWidth * 0.024);
+        leanY((0.5 - e.clientY / innerHeight) * innerHeight * 0.024);
+      }, { passive: true });
 
       // Words: each statement leaves through its own edge before the next one rises.
       const lines = (n) => `[data-say="${n}"] .rise > span`;
@@ -90,7 +126,8 @@ export default function Site() {
       gsap.set('.say .rise > span', { yPercent: 130, rotate: 3 });
       gsap.set('[data-finale] .rise > span', { yPercent: 130 });
       off.push(() => gsap.set('.says .rise > span', { clearProps: 'all' }));
-      tl.to('[data-open-more]', { autoAlpha: 0, y: -50, duration: 0.6, ease: 'power1.in' }, 0.1)
+      // Its own entrance may still be running here, so the resting state is stated, not measured.
+      tl.fromTo('[data-open-more]', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.6, ease: 'power1.in' }, 0.1)
         .to('.open .rise', { yPercent: -60, autoAlpha: 0, duration: 0.7, stagger: 0.12, ease: 'power2.in' }, 0.3)
         .to(lines(1), rise, 1.4)
         .to('[data-calm]', { autoAlpha: 0, duration: 0.9 }, 0.2)
@@ -98,64 +135,14 @@ export default function Site() {
         // The last line waits until the camera has pulled back and left room above the screens.
         .fromTo(last, { y: () => innerHeight * 0.3 - last.offsetTop - last.offsetHeight / 2, scale: () => size('[data-say="1"]') / size('[data-say="2"]') }, { y: 0, scale: 1, duration: 2, ease: 'power2.out' }, late)
         .to(lines(2), rise, late)
-        // As the camera settles: the lines appear behind the screens and follow its last push in
-        // (measured from the film), and the rest of the closing message arrives around the heading.
-        .fromTo('[data-lines]', { scale: tall ? 0.962 : 0.942 }, { scale: 1, duration: 0.91 }, 7.29)
+        // As the camera settles, the lines appear behind the screens and the rest of the closing
+        // message arrives around the heading.
         .fromTo('[data-lines]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'power1.inOut' }, 7.3)
         .to('[data-finale] .rise > span', { yPercent: 0, duration: 0.7, stagger: 0.16, ease: 'power3.out' }, 7)
         .fromTo('[data-finale-cta]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 7.35)
         .to({}, { duration: 0.7 }, 8.2);
       ScrollTrigger.refresh();
-      off.push(() => { stopFilm(); tl.scrollTrigger?.kill(); tl.revert(); hero.classList.remove('is-live', 'is-tall'); gsap.ticker.remove(tick); lenis.destroy(); lenis = null; });
-    }
-
-    // Shows the film at the moment the scroll asks for. The whole file is fetched first, so
-    // moving through it in either direction never waits for the network.
-    function runFilm(gsap, film, plan, tall) {
-      const box = $('[data-film]', hero);
-      const video = $('video', box);
-      const view = $('[data-view]', box);
-      const intro = { at: 0 };
-      const now = { at: 0 };
-      const get = new AbortController();
-      let url = '';
-      let drawing = null;
-      fetch(tall ? video.dataset.tall : video.dataset.wide, { signal: get.signal })
-        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
-        .then((b) => { url = URL.createObjectURL(b); video.src = url; video.load(); })
-        .catch(() => {}); // the first picture stays in place
-      const ready = () => {
-        video.classList.add('is-ready');
-        drawing = gsap.to(intro, { at: plan, duration: 2.6, ease: 'power1.out' });
-      };
-      video.addEventListener('loadeddata', ready, { once: true });
-      const frame = (time, delta) => {
-        if (!drawing || video.seeking || scrollY > hero.offsetHeight) return;
-        const want = film.at > plan + 0.01 ? film.at : intro.at;
-        now.at += (want - now.at) * (1 - Math.exp(-delta / 70));
-        if (Math.abs(video.currentTime - now.at) > 0.02) video.currentTime = now.at;
-      };
-      gsap.ticker.add(frame);
-      // The view leans slightly with the pointer.
-      const lean = { duration: 0.9, ease: 'power3.out' };
-      const leanX = gsap.quickTo(view, 'x', lean);
-      const leanY = gsap.quickTo(view, 'y', lean);
-      const move = (e) => {
-        if (e.pointerType === 'touch') return;
-        leanX((0.5 - e.clientX / innerWidth) * innerWidth * 0.024);
-        leanY((0.5 - e.clientY / innerHeight) * innerHeight * 0.024);
-      };
-      window.addEventListener('pointermove', move, { passive: true });
-      return () => {
-        get.abort();
-        drawing?.kill();
-        gsap.ticker.remove(frame);
-        window.removeEventListener('pointermove', move);
-        video.removeEventListener('loadeddata', ready);
-        video.classList.remove('is-ready');
-        video.removeAttribute('src');
-        if (url) URL.revokeObjectURL(url);
-      };
+      off.push(() => { draw.revert(); tl.scrollTrigger?.kill(); tl.revert(); hero.classList.remove('is-live', 'is-tall'); gsap.ticker.remove(tick); lenis.destroy(); lenis = null; gsap.set(view, { clearProps: 'transform' }); });
     }
 
     /* ---------- Services list: a click shows a service, a click on the one showing opens its page ---------- */
@@ -182,7 +169,7 @@ export default function Site() {
         let last = 0;
         steps.forEach((m, i) => { if (m.getBoundingClientRect().top < line) last = i; });
         steps.forEach((m, i) => m.classList.toggle('is-now', i === last));
-        pieces.forEach((s) => s.classList.toggle('is-in', Number(s.dataset.piece) <= last));
+        pieces.forEach((s) => { const n = Number(s.dataset.piece); s.classList.toggle('is-in', n <= last); s.classList.toggle('is-now', n === last); });
       }, { rootMargin: small ? '0px 0px -26% 0px' : '0px 0px -38% 0px', threshold: [0, 0.01] });
       steps.forEach((m) => io.observe(m));
       off.push(() => io.disconnect());

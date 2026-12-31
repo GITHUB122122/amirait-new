@@ -71,7 +71,6 @@ const proofs = {
 export default function Preview({ moduleKey, data }) {
   return (
     <div className="pv">
-      <i className="crop c1" /><i className="crop c2" /><i className="crop c3" /><i className="crop c4" />
       {proofs[moduleKey](data)}
     </div>
   );

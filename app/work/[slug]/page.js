@@ -36,7 +36,7 @@ export default async function Project({ params }) {
 
   return (
     <Shell current="work">
-      <section className="open on-ice" aria-labelledby="pj-title">
+      <section className="open on-ivory" aria-labelledby="pj-title">
         <div className="wide piece">
           <div className="piece-info">
             <nav className="crumbs" aria-label="Breadcrumb"><a href="/work#artwork">Campaign and brand design</a><span aria-hidden="true">/</span><span aria-current="page">{w.client}</span></nav>
@@ -58,7 +58,7 @@ export default async function Project({ params }) {
       </section>
 
       {work.length > 1 && (
-        <nav className="turn turn-plain on-navy" aria-label="More design work">
+        <nav className="turn turn-plain on-stone" aria-label="More design work">
           <a href={`/work/${prev.slug}`} rel="prev"><span><small>Previous client</small>{prev.client}</span></a>
           <a href={`/work/${next.slug}`} rel="next"><span><small>Next client</small>{next.client}</span></a>
         </nav>

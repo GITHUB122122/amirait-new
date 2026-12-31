@@ -14,7 +14,7 @@ export default async function Contact() {
   return (
     <Shell current="contact">
       <section className="contact" aria-labelledby="ct-title">
-        <div className="contact-lead on-blue">
+        <div className="contact-lead on-stone">
           <h1 id="ct-title" className="t0">Let’s talk about your project.</h1>
           <ContactDetails />
         </div>

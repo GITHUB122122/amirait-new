@@ -8,7 +8,7 @@ export function WebsiteStrip() {
     <ul className="strip">
       {websites.map((w, i) => (
         <li key={w.id}>
-          <SiteCompare id={w.id} phone at={[34, 22, 46][i]} />
+          <SiteCompare id={w.id} phone at={[12, 9, 15][i]} />
           <h3 className="t3">{w.name}</h3>
           <p>{w.kind}</p>
           <a className="link" href={w.url} target="_blank" rel="noopener">Visit the website<span className="vh"> of {w.name}</span></a>
@@ -24,7 +24,7 @@ export function Websites() {
     <div className="sites">
       {websites.map((w, i) => (
         <article key={w.id} id={w.id} className="site-row" aria-labelledby={`${w.id}-n`}>
-          <div className="site-screens"><SiteCompare id={w.id} at={[28, 20, 36][i]} sizes="(max-width: 900px) 94vw, 72vw" /><SiteCompare id={w.id} phone still at={0} sizes="18vw" /></div>
+          <div className="site-screens"><SiteCompare id={w.id} at={[9, 7, 11][i]} sizes="(max-width: 900px) 94vw, 72vw" /><SiteCompare id={w.id} phone still at={0} sizes="18vw" /></div>
           <div className="site-info">
             <div><h3 id={`${w.id}-n`} className="t2">{w.name}</h3><p className="site-kind">{w.kind}</p></div>
             <div>
@@ -40,13 +40,18 @@ export function Websites() {
   );
 }
 
-export function Projects({ work, detail = false }) {
+/* How much of its row a piece takes, so both pictures in a pair come out the same height. */
+const ratio = (w) => (w ? w.img.w / w.img.h : 1);
+const share = (work, i) => { const a = ratio(work[i]); return (a / (a + ratio(work[i ^ 1]))).toFixed(4); };
+
+/* `row` sets every piece side by side at one height, two by two on smaller screens. */
+export function Projects({ work, detail = false, row = false }) {
   return (
-    <ul className="works">
-      {work.map((w) => (
-        <li key={w.slug}>
+    <ul className={`works${row ? ' works-row' : ''}`}>
+      {work.map((w, i) => (
+        <li key={w.slug} style={{ '--w': share(work, i), '--r': ratio(w).toFixed(4) }}>
           <a href={`/work/${w.slug}`}>
-            <Image src={w.img.src} width={w.img.w} height={w.img.h} alt={w.img.alt} sizes="(max-width: 760px) 90vw, 50vw" />
+            <Image src={w.img.src} width={w.img.w} height={w.img.h} alt={w.img.alt} sizes={row ? '(max-width: 900px) 46vw, 24vw' : '(max-width: 760px) 90vw, 50vw'} data-early />
             <span className="works-name">{w.client}</span>
             <span className="works-made">{w.made}{detail && `. ${w.sector}.`}</span>
           </a>
@@ -56,7 +61,7 @@ export function Projects({ work, detail = false }) {
   );
 }
 
-export function Steps({ title = 'How we work', className = '' }) {
+export function Steps({ title = 'From first idea to final solution', className = '' }) {
   return (
     <section className={`band ${className}`} aria-labelledby="steps-title">
       <div className="wide">
@@ -69,11 +74,22 @@ export function Steps({ title = 'How we work', className = '' }) {
   );
 }
 
+/* A continuous row of client logos. The list is laid four times and moves by one length, so it
+   has no visible start; only the first is read aloud. Each logo is given the same area rather
+   than the same height, so wide and round marks look equally large. */
 export function Brands() {
   return (
     <div className="brands">
       <h2>Brands that trust us</h2>
-      <ul>{brands.map((b) => <li key={b.name}><Image src={b.src} width={b.w} height={b.h} alt={b.name} sizes="150px" /></li>)}</ul>
+      <div className="brands-view">
+        <div className="brands-track">
+          {[0, 1, 2, 3].map((n) => (
+            <ul key={n} aria-hidden={n > 0 || undefined}>
+              {brands.map((b) => <li key={b.name} style={{ '--k': Math.sqrt(b.w / b.h).toFixed(3) }}><Image src={b.src} width={b.w} height={b.h} alt={n ? '' : b.name} sizes="220px" loading="eager" /></li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -91,17 +107,17 @@ export function ContactDetails() {
   );
 }
 
-/* The last word on inner pages. Reaching for the button finishes the website behind it. */
+/* The last word on inner pages. Reaching for the button finishes the website beside it. */
 export function Closing({ title, text, href = '/contact', label = 'Get a quote', site = 'lotus', children }) {
   return (
-    <section className="closing on-blue" aria-label="Get in touch">
+    <section className="closing on-ivory" aria-label="Get in touch">
       <div className="wide">
         <div>
           <h2 className="t1">{title}</h2>
           {text && <p className="lead">{text}</p>}
           <div className="row"><a className="btn" href={href}>{label}</a>{children}</div>
         </div>
-        <SiteCompare id={site} still at={100} sizes="55vw" />
+        <SiteCompare id={site} still at={46} sizes="55vw" />
       </div>
     </section>
   );

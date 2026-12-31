@@ -23,7 +23,7 @@ export default async function Policy({ params }) {
   return (
     <Shell>
       <article aria-labelledby="pl-title">
-        <header className="open on-ice">
+        <header className="open on-ivory">
           <div className="wide pair">
             <h1 id="pl-title" className="t0">{doc.title}</h1>
             <div><p className="lead">{doc.intro}</p><p>Effective {doc.effective}</p></div>
