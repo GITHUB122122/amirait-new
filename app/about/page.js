@@ -1,7 +1,9 @@
 import Image from 'next/image';
 import Shell from '../components/Shell';
+import JsonLd from '../components/JsonLd';
 import { Brands, Closing, Steps } from '../components/Sections';
 import { getAiService, getMoreServices, getReviews, getServices, getSettings, pageMeta } from '../../lib/site';
+import { organization } from '../../lib/schema';
 
 export const generateMetadata = () => pageMeta('about');
 
@@ -54,6 +56,7 @@ export default async function About() {
       <Closing site="ai" title="Tell us about your business." text="We will recommend the right solution for your goals.">
         <a className="btn btn-quiet" href="/work">See our work</a>
       </Closing>
+      <JsonLd data={await organization()} />
     </Shell>
   );
 }

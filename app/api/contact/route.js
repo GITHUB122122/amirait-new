@@ -10,6 +10,9 @@ import { readSection } from '../../../lib/settings.js';
   Contact form. Each enquiry is saved to MongoDB, where it appears in the admin,
   and emailed to the team. If one of the two is down, the other still carries it.
 */
+// Time for the email to go out after the reply, on hosts that limit it.
+export const maxDuration = 30;
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 

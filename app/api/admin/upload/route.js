@@ -2,6 +2,8 @@ import { adminRoute } from '../../../../lib/admin/api';
 import { AdminError } from '../../../../lib/admin/errors';
 import { saveFile } from '../../../../lib/admin/files';
 
+export const maxDuration = 30;
+
 // Serverless hosts commonly cap a request near 6 MB once encoded, so 4 MB stays safely under that.
 const MAX = 4 * 1024 * 1024;
 

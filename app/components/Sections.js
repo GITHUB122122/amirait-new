@@ -90,7 +90,7 @@ export async function Brands() {
         <div className="brands-track">
           {[0, 1, 2, 3].map((n) => (
             <ul key={n} aria-hidden={n > 0 || undefined}>
-              {brands.map((b) => <li key={b.src} style={{ '--k': Math.sqrt(b.w / b.h).toFixed(3) }}><Image src={b.src} width={b.w} height={b.h} alt={n ? '' : b.name} sizes="220px" loading="eager" /></li>)}
+              {brands.map((b) => <li key={b.src} style={{ '--k': Math.sqrt(b.w / b.h).toFixed(3) }}><Image src={b.src} width={192} height={Math.round((192 * b.h) / b.w)} alt={n ? '' : b.name} data-early /></li>)}
             </ul>
           ))}
         </div>

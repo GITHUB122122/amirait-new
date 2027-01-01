@@ -1,4 +1,5 @@
 import Shell from './components/Shell';
+import JsonLd from './components/JsonLd';
 import VideoStories from './components/VideoStories';
 import EnquiryForm from './components/EnquiryForm';
 import SystemMap from './components/SystemMap';
@@ -7,6 +8,7 @@ import SiteCompare from './components/Compare';
 import Visual from './components/Visual';
 import { Brands, ContactDetails, Projects, Steps } from './components/Sections';
 import { getCompany, getMoreServices, getReviews, getServices, getSettings, getVideos, getWebsites, getWork, pageMeta } from '../lib/site';
+import { organization } from '../lib/schema';
 
 export const generateMetadata = () => pageMeta('home');
 
@@ -148,6 +150,7 @@ export default async function Home() {
           <EnquiryForm services={services} />
         </div>
       </section>
+      <JsonLd data={await organization()} />
     </Shell>
   );
 }

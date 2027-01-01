@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation';
 import Shell from '../../components/Shell';
+import JsonLd from '../../components/JsonLd';
 import Visual, { groundOf } from '../../components/Visual';
 import { Projects, Steps, WebsiteStrip } from '../../components/Sections';
 import { describe, getServices, getWork } from '../../../lib/site';
+import { breadcrumbs, service } from '../../../lib/schema';
 
 // Services published after the build are rendered on their first visit.
 export async function generateStaticParams() {
@@ -13,7 +15,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const s = (await getServices()).find((x) => x.slug === slug);
   if (!s) return {};
-  return describe({ title: s.seo.title || s.name, description: s.seo.description || `${s.title}. ${s.text}`, path: s.href });
+  return describe({ title: s.seo.title, description: s.seo.description || `${s.title}. ${s.text}`, path: s.href });
 }
 
 export default async function ServicePage({ params }) {
@@ -37,7 +39,7 @@ export default async function ServicePage({ params }) {
           <p className="lead">{s.intro}</p>
           <div className="row"><a className="btn" href={quoteHref}>Start a project</a></div>
         </div>
-        <div className="sheet-art"><Visual id={s.sketch} /></div>
+        <div className="sheet-art"><Visual id={s.sketch} first /></div>
       </section>
 
       {/* The ticked items travel to the contact form */}
@@ -91,6 +93,7 @@ export default async function ServicePage({ params }) {
           ))}
         </nav>
       )}
+      <JsonLd data={[service({ name: s.name, description: s.intro, path: s.href }), breadcrumbs([['Services', '/services'], [s.name, s.href]])]} />
     </Shell>
   );
 }

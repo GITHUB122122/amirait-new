@@ -88,11 +88,11 @@ const Growth = () => (
 );
 
 const VISUALS = {
-  web: (still) => <div className="vis-web"><SiteCompare id="kedari" still={still} at={12} /><SiteCompare id="lotus" phone still at={0} sizes="16vw" /></div>,
+  web: (still, first) => <div className="vis-web"><SiteCompare id="kedari" still={still} at={12} first={first} /><SiteCompare id="lotus" phone still at={0} sizes="16vw" /></div>,
   app: (still) => <Compare className="cmp-phone vis-app" still={still} at={22} label="Concept app: move between the layout and the finished screen" lines={<AppLines />} shot={<AppShot />} />,
   google: (still) => <Compare className="cmp-search" still={still} at={18} label="Example search ad: move between its parts and the finished ad" lines={<SearchLines ad />} shot={<SearchShot ad />} />,
   seo: (still) => <Compare className="cmp-search" still={still} at={18} label="Example search result: move between its parts and the finished result" lines={<SearchLines />} shot={<SearchShot />} />,
-  ai: (still) => (still ? <MapDrawing /> : <SiteCompare id="ai" at={12} />),
+  ai: (still, first) => (still ? <MapDrawing /> : <SiteCompare id="ai" at={12} first={first} />),
   growth: () => <Growth />,
   marketing: (still) => <div className="vis-arts vis-three"><Art still={still} src="mountain-hikes-adventure" alt="Adventure campaign artwork for Mountain Hikes India" /><Art still={still} src="yogatalk-event" alt="Event artwork for Yoga Talk" /><Art still={still} src="kedari-kedarnath" alt="Kedarnath campaign artwork for Kedari Adventure" /></div>,
   social: (still) => <div className="vis-arts vis-two"><Art still={still} src="yogatalk-inner-peace" alt="Social media artwork for Yoga Talk" /><Art still={still} src="tehri-watersports" alt="Social media artwork for Tehri Adventure Watersports" /></div>,
@@ -114,13 +114,14 @@ const NOTES = {
   graphic: 'Artwork we made for Himachal Harmony Tours and Khadak Singh Da Dhaba.',
 };
 
-/* `still` is for places where the picture sits inside a link: no control, no caption. */
-export default function Visual({ id, still = false }) {
+/* `still` is for places where the picture sits inside a link: no control, no caption.
+   `first` is for a picture in view on arrival. */
+export default function Visual({ id, still = false, first = false }) {
   const key = VISUALS[id] ? id : 'web';
   if (still) return <div className={`vis vis-is-${key}`} aria-hidden="true">{VISUALS[key](true)}</div>;
   return (
     <figure className={`vis vis-is-${key}`}>
-      {VISUALS[key](false)}
+      {VISUALS[key](false, first)}
       {NOTES[key] && <figcaption>{NOTES[key]}</figcaption>}
     </figure>
   );

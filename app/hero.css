@@ -65,6 +65,8 @@
 .film { --w: 37.7vw; --cy: calc(var(--w) * 0.36); position: relative; order: 3; height: calc(var(--w) * 0.86); overflow: hidden; }
 .is-live .film { --w: calc(0.671 * max(100svh, 56.25vw)); --cy: calc(60svh + 0.0654 * max(100svh, 56.25vw)); position: absolute; inset: 0; height: auto; }
 .film-view { position: absolute; inset: -1.5%; }
+/* Until the scene is ready, only the studio and the opening words show */
+.is-wait :is(.film-view, .says) { visibility: hidden; }
 /* Setting-out lines behind the finished screens. Site.js moves them with the camera. */
 .film-lines { display: none; position: absolute; inset: 0; background: url(/videos/build-lines.svg) 50% 60% / cover no-repeat; clip-path: inset(0 0 calc(100% - 1.5svh - var(--cy) - var(--w) * var(--back, 0.194)) 0); transform-origin: 50% calc(61.8svh + 0.0716 * max(103svh, 57.94vw)); }
 .is-live .film-lines { display: block; }
@@ -159,6 +161,7 @@
    Words above, screens below, never one over the other. --lw is the width of the monitor in the
    last frame, sized so its feet and both phones stand inside the view. */
 .hand { display: none; }
+.is-tall .mon-main [data-draw] { display: none; } /* the phone carries the drawing here */
 .hero.is-live.is-tall { height: 350svh; --lw: min(86vw, 44svh); }
 .is-tall .open-calm { display: none; }
 .is-live.is-tall .film { --w: var(--lw); --cy: calc(94svh - var(--lw) * 0.6); }
@@ -173,8 +176,8 @@
 .hand-page { position: absolute; inset: 0; overflow: hidden; padding: 1.5em 1.3em; border-radius: 1.76em; text-align: center; }
 .hand-page.is-wire { border: 1.5px solid var(--blue); color: var(--blue); }
 .hand-page.is-made { border: 0.48em solid #171615; padding: 1.02em 0.82em; background: #1c2b4b; color: #fff; }
-.hand-view { position: absolute; inset: 0; background: url(/screens/hero/about-photo.webp) 50% 0 / auto 100% no-repeat; }
-.is-wire .hand-view { background-image: url(/screens/hero/about-ink.webp); opacity: 0.75; clip-path: inset(60% 0 0); }
+.hand-view { position: absolute; inset: 0; background: url(/screens/hero/about-photo-m.webp) 50% 0 / auto 100% no-repeat; }
+.is-wire .hand-view { background-image: url(/screens/hero/about-ink-m.webp); opacity: 0.75; clip-path: inset(60% 0 0); }
 .hand-bar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 2.4em; }
 .hand-logo { display: block; width: 6.6em; height: 2em; }
 .hand-menu { width: 1.5em; height: 1em; border-block: 0.14em solid; background: linear-gradient(currentColor 0 0) 50% 50% / 100% 0.14em no-repeat; }

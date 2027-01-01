@@ -17,7 +17,7 @@ export default async function SiteFooter() {
     <footer className="foot">
       <div className="wide">
         <div className="foot-top">
-          <a className="foot-logo" href="/"><Image src="/brand/amirait-logo.png" width={640} height={170} alt="Amirait home" sizes="220px" /></a>
+          <a className="foot-logo" href="/"><Image src="/brand/amirait-logo.png" width={192} height={51} alt="Amirait home" /></a>
           <p className="foot-line">{contact.footerText}</p>
         </div>
         <div className="foot-links">

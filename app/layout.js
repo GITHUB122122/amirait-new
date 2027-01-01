@@ -3,7 +3,7 @@ import { Mona_Sans } from 'next/font/google';
 // One family for the whole website: wide for headlines, normal width for reading.
 const next = Mona_Sans({ subsets: ['latin'], axes: ['wdth'], variable: '--f-next', display: 'swap' });
 
-const title = 'Amirait | Website development, AI solutions and business automation';
+const title = 'Web development, AI and digital marketing in Dehradun | Amirait';
 const description =
   'Amirait is an IT and digital solutions company in Dehradun, India. We design and develop websites, apps, AI solutions and automation, and help businesses grow with digital marketing.';
 

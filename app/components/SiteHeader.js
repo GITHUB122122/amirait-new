@@ -14,7 +14,7 @@ export default async function SiteHeader({ current, home = false, over = false }
     <header className={`head${over ? ' head-over' : ''}`} data-header>
       <div className="wide head-row">
         <a href={home ? '#top' : '/'} className="head-logo" aria-label={home ? 'Amirait, back to top' : 'Amirait home'}>
-          <Image src="/brand/amirait-logo.png" width={640} height={170} alt="Amirait" priority sizes="180px" />
+          <Image src="/brand/amirait-logo.png" width={180} height={48} alt="Amirait" priority />
         </a>
         <nav id="site-nav" className="head-nav" aria-label="Main">
           <ul>

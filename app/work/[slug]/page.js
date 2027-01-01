@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Shell from '../../components/Shell';
+import JsonLd from '../../components/JsonLd';
 import { Closing } from '../../components/Sections';
 import { describe, getServices, getWebsites, getWork } from '../../../lib/site';
+import { breadcrumbs } from '../../../lib/schema';
 
 // Projects published after the build are rendered on their first visit.
 export async function generateStaticParams() {
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }) {
   const w = (await getWork()).find((x) => x.slug === slug);
   if (!w) return {};
   return describe({
-    title: w.seo.title || w.client,
+    title: w.seo.title || `${w.client} campaign artwork`,
     description: w.seo.description || `${w.made} for ${w.client}, ${w.sector.toLowerCase()}. Artwork by Amirait.`,
     path: `/work/${w.slug}`,
     image: { url: w.img.src, width: w.img.w, height: w.img.h, alt: w.img.alt },
@@ -63,6 +65,7 @@ export default async function Project({ params }) {
         </nav>
       )}
       <Closing title="Want artwork like this?" text="Tell us what you are promoting and where people will see it." href="/contact?service=graphic" />
+      <JsonLd data={breadcrumbs([['Our work', '/work'], [w.client, `/work/${w.slug}`]])} />
     </Shell>
   );
 }

@@ -7,9 +7,16 @@
   The studio around it is one plaster texture, lit and graded in hero.css.
   Upright screens have their own scene: a phone ([data-hand]) drawn as a layout, built, then set
   down beside the other screens, always clear of the words.
+  The small script below sizes the section for its scene before anything is painted, so nothing
+  jumps when GSAP arrives.
   Without JavaScript, or with reduced motion, the finished scene sits still below the words.
 */
 import { getSettings } from '../../lib/site';
+
+// If the animation never arrives, the section returns to its still form.
+const PREPARE = `(function(h){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;h.classList.add('is-live','is-wait');if(matchMedia('(max-aspect-ratio: 1/1)').matches)h.classList.add('is-tall');addEventListener('load',function(){setTimeout(function(){if(h.classList.contains('is-wait'))h.classList.remove('is-live','is-tall','is-wait')},8000)})})(document.currentScript.parentElement)`;
+// Only wide screens show the large pictures at once. Lazy images and this pair keep them off phones.
+const WIDE = '(min-aspect-ratio: 1001/1000)';
 
 // The pieces of the middle screen: left, top and width on its 1800 by 1000 page.
 const PARTS = [
@@ -35,8 +42,11 @@ const PhonePage = ({ wire = false }) => (
 export default async function Hero() {
   const { homepage: t } = await getSettings();
   return (
-    <section className="hero" id="top" aria-labelledby="hero-title" data-hero>
+    <section className="hero" id="top" aria-labelledby="hero-title" data-hero suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: PREPARE }} />
       <link rel="preload" as="image" href="/screens/build/room.webp" fetchPriority="high" />
+      <link rel="preload" as="image" href="/screens/hero/about-ink.webp" media={WIDE} />
+      <link rel="preload" as="image" href="/screens/hero/about-photo.webp" media={WIDE} />
       <div className="hero-stage">
         <div className="film" aria-hidden="true">
           <span className="ledge" />
@@ -55,10 +65,10 @@ export default async function Hero() {
               <div className="mon mon-main">
                 <i className="stand" data-shell />
                 <div className="screen">
-                  <img src="/screens/hero/about-ink.webp" alt="" data-draw />
-                  <img src="/screens/hero/about-photo.webp" alt="" data-photo />
+                  <img src="/screens/hero/about-ink.webp" alt="" loading="lazy" data-draw />
+                  <img src="/screens/hero/about-photo.webp" alt="" loading="lazy" data-photo />
                   {PARTS.map(([name, x, y, w]) => (
-                    <img key={name} src={`/screens/hero/about-${name}.webp`} alt="" data-part={name} style={{ left: `${x / 18}%`, top: `${y / 10}%`, width: `${w / 18}%` }} />
+                    <img key={name} src={`/screens/hero/about-${name}.webp`} alt="" loading="lazy" data-part={name} style={{ left: `${x / 18}%`, top: `${y / 10}%`, width: `${w / 18}%` }} />
                   ))}
                   <span className="veil" data-veil />
                 </div>

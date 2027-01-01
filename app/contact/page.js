@@ -1,7 +1,9 @@
 import Shell from '../components/Shell';
+import JsonLd from '../components/JsonLd';
 import EnquiryForm from '../components/EnquiryForm';
 import { ContactDetails } from '../components/Sections';
 import { getServices, pageMeta } from '../../lib/site';
+import { organization } from '../../lib/schema';
 
 export const generateMetadata = () => pageMeta('contact');
 
@@ -19,6 +21,7 @@ export default async function Contact() {
           <EnquiryForm services={services} from="contact" />
         </div>
       </section>
+      <JsonLd data={await organization()} />
     </Shell>
   );
 }

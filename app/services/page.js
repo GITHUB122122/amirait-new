@@ -19,9 +19,9 @@ export default async function Services() {
       </section>
 
       <div className="rooms">
-        {all.map((s) => (
+        {all.map((s, i) => (
           <section key={s.id} id={s.id} className="room" aria-labelledby={`${s.id}-t`}>
-            <div className={`room-art on-${groundOf(s.sketch)}`}><Visual id={s.sketch} /></div>
+            <div className={`room-art on-${groundOf(s.sketch)}`}><Visual id={s.sketch} first={i === 0} /></div>
             <div className="room-copy">
               <h2 id={`${s.id}-t`} className="t1">{s.name}</h2>
               <p className="lead">{s.text}</p>

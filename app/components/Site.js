@@ -20,6 +20,7 @@ export default function Site() {
       off.push(() => el.removeEventListener(ev, fn, opt));
     };
     const timers = [];
+    let alive = true;
     let lenis = null;
 
     /* ---------- Header ---------- */
@@ -53,30 +54,60 @@ export default function Site() {
     on(header, 'focusin', () => header.classList.remove('is-away'));
     onScroll();
 
+    /* ---------- Sections left out of the first layout (site.css) are laid out one by one once the page
+       is idle, or all at once when a link on the page needs their exact place ---------- */
+    const site = $('.site');
+    const later = site.classList.contains('is-laid') ? [] : $$('#main > :nth-child(n + 3), .room:nth-child(n + 2), .foot');
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 60));
+    const layOut = () => {
+      if (!later.length) return;
+      later.length = 0;
+      site.classList.add('is-laid');
+      lenis?.resize();
+    };
+    const layNext = () => {
+      if (!alive || !later.length) return;
+      later.shift().style.contentVisibility = 'visible';
+      if (later.length) idle(layNext, { timeout: 2000 }); else site.classList.add('is-laid');
+    };
+    const loaded = (fn) => (document.readyState === 'complete' ? fn() : on(window, 'load', fn, { once: true }));
+    loaded(() => idle(layNext, { timeout: 2000 }));
+    on(window, 'click', (e) => { if (e.target.closest?.('a[href*="#"]')) layOut(); }, true);
+
+    /* ---------- Endless motion rests while it is out of sight ---------- */
+    const restless = $$('[data-system], .brands');
+    if (restless.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-resting', !en.isIntersecting)), { rootMargin: '120px 0px' });
+      restless.forEach((el) => io.observe(el));
+      off.push(() => io.disconnect());
+    }
+
     /* ---------- Artwork: fetched well before it is reached, so a fast scroll never meets a gap ---------- */
     const early = $$('img[data-early]');
     if (early.length && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => { if (en.isIntersecting) { en.target.loading = 'eager'; io.unobserve(en.target); } });
-      }, { rootMargin: '3500px 0px' });
-      early.forEach((img) => io.observe(img));
+      }, { rootMargin: '3000px 0px' });
+      loaded(() => early.forEach((img) => io.observe(img))); // after what the first view needs
       off.push(() => io.disconnect());
     }
 
     /* ---------- Homepage opening: a website is made behind the words ---------- */
-    let alive = true;
     const hero = $('[data-hero]');
     let stopBuild = null;
     if (hero && !reduce) {
-      startBuild();
+      // After a reload or Back, the browser first returns to the old place; measuring sooner would undo that.
+      if (site.classList.contains('is-laid')) loaded(() => requestAnimationFrame(startBuild)); else startBuild();
       // Turning the device changes the scene, so it is taken down and made again for the new shape.
       on(matchMedia('(max-aspect-ratio: 1/1)'), 'change', () => { if (stopBuild) { stopBuild(); startBuild(); } });
       off.push(() => stopBuild?.());
     }
 
     async function startBuild() {
-      const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]);
+      const libraries = await Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]).catch(() => null);
       if (!alive) return;
+      if (!libraries) { hero.classList.remove('is-live', 'is-tall', 'is-wait'); return; } // the still form
+      const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = libraries;
       gsap.registerPlugin(ScrollTrigger);
       lenis = new Lenis({ autoRaf: false, anchors: true, lerp: 0.13 });
       lenis.on('scroll', ScrollTrigger.update);
@@ -91,6 +122,7 @@ export default function Site() {
       if (tall) {
         const draw = buildTall(gsap, tl);
         ScrollTrigger.refresh();
+        hero.classList.remove('is-wait');
         stopBuild = () => { stopBuild = null; draw.revert(); tl.scrollTrigger?.kill(); tl.revert(); gsap.set('.says .rise > span', { clearProps: 'all' }); hero.classList.remove('is-live', 'is-tall'); gsap.ticker.remove(tick); lenis.destroy(); lenis = null; };
         return;
       }
@@ -153,6 +185,7 @@ export default function Site() {
         .fromTo('[data-finale-cta]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 7.35)
         .to({}, { duration: 0.7 }, 8.2);
       ScrollTrigger.refresh();
+      hero.classList.remove('is-wait');
       stopBuild = () => { stopBuild = null; window.removeEventListener('pointermove', follow); draw.revert(); tl.scrollTrigger?.kill(); tl.revert(); gsap.set('.says .rise > span', { clearProps: 'all' }); hero.classList.remove('is-live', 'is-tall'); gsap.ticker.remove(tick); lenis.destroy(); lenis = null; gsap.set(view, { clearProps: 'transform' }); };
     }
 

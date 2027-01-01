@@ -1,9 +1,11 @@
 import Shell from '../components/Shell';
+import JsonLd from '../components/JsonLd';
 import SystemMap from '../components/SystemMap';
 import Visual from '../components/Visual';
 import { Closing } from '../components/Sections';
 import { aiSite } from '../content';
 import { getCompany, getSettings, pageMeta } from '../../lib/site';
+import { questions, service } from '../../lib/schema';
 
 export const generateMetadata = () => pageMeta('ai');
 
@@ -24,7 +26,7 @@ export default async function AiServices() {
             <a className="btn btn-quiet" href={`tel:${phone.tel}`}>Call {phone.label}</a>
           </div>
         </div>
-        <div className="sheet-art"><Visual id="ai" /></div>
+        <div className="sheet-art"><Visual id="ai" first /></div>
       </section>
 
       <section className="band on-slate" aria-labelledby="flow-title">
@@ -114,6 +116,7 @@ export default async function AiServices() {
       <Closing site="ai" title="Let’s build your AI solution." text="Tell us about your business and we will show you where AI can save time and cut costs." href="/contact?service=ai" label="Book a free consultation">
         <a className="btn btn-quiet" href={aiSite.url} rel="noopener">Visit ai.amirait.com</a>
       </Closing>
+      <JsonLd data={[service({ name: 'AI and automation', description: ai.text, path: '/ai-services' }), ...(ai.faq.length ? [questions(ai.faq)] : [])]} />
     </Shell>
   );
 }
