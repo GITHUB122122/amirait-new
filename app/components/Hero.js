@@ -71,6 +71,7 @@ export default async function Hero() {
                     <img key={name} src={`/screens/hero/about-${name}.webp`} alt="" loading="lazy" data-part={name} style={{ left: `${x / 18}%`, top: `${y / 10}%`, width: `${w / 18}%` }} />
                   ))}
                   <span className="veil" data-veil />
+                  <img className="on-tall" src="/screens/hero/web.webp" alt="" loading="lazy" />
                 </div>
               </div>
               <div className="phone phone-a" data-phone><img src="/screens/hero/phone-a.webp" alt="" loading="lazy" /></div>

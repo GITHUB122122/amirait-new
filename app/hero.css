@@ -81,6 +81,7 @@
 .screen, .phone { overflow: hidden; }
 .mon:not(.mon-main) .screen { background: #f3f1ed; }
 .screen { position: absolute; inset: 0; border-radius: calc(var(--s) * 0.006); }
+.screen .on-tall { display: none; }
 .screen img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
 /* The drawing stays quieter than the words over it */
 .screen [data-draw] { opacity: 0.8; }
@@ -147,6 +148,9 @@
 @media (max-aspect-ratio: 1/1) {
   .film { --back: 0.24; --w: 86vw; --cy: calc(var(--w) * 0.32); height: calc(var(--w) * 1.02); }
   .mon:not(.mon-main) { display: none; }
+  /* The phone carries Amirait's own page here, so the monitor shows the services artwork */
+  .mon-main .screen > :not(.on-tall) { display: none; }
+  .mon-main .screen > .on-tall { display: block; }
   .phone { --pw: calc(var(--s) * 0.25); --y: 0.1; }
   .phone-a { --x: calc(var(--s) * -0.35); }
   .phone-b { --x: calc(var(--s) * 0.35); }
@@ -161,7 +165,6 @@
    Words above, screens below, never one over the other. --lw is the width of the monitor in the
    last frame, sized so its feet and both phones stand inside the view. */
 .hand { display: none; }
-.is-tall .mon-main [data-draw] { display: none; } /* the phone carries the drawing here */
 .hero.is-live.is-tall { height: 350svh; --lw: min(86vw, 44svh); }
 .is-tall .open-calm { display: none; }
 .is-live.is-tall .film { --w: var(--lw); --cy: calc(94svh - var(--lw) * 0.6); }
