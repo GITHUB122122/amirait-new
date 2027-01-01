@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { formatDate, getModule, isContent } from '../../../lib/admin/modules';
 import { call } from './client';
 import { DeleteDialog, Dialog } from './Dialogs';
+import { Arrow } from './Fields';
 import Preview from './Preview';
 
 export default function List({ moduleKey, initial, usage }) {
@@ -79,11 +80,14 @@ export default function List({ moduleKey, initial, usage }) {
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${mod.label.toLowerCase()}`} aria-label={`Search ${mod.label.toLowerCase()}`} />
       </div>
       {mod.sortable && items.length > 1 && (
-        <p className="adm-hint">{canSort ? 'Items keep this order on the site. Drag a row, or use Up and Down.' : 'Show all items without a search to change their order.'}</p>
+        <p className="adm-hint">{canSort ? 'Items keep this order on the site. Drag a row, or use its arrows.' : 'Show all items without a search to change their order.'}</p>
       )}
       <p className={`adm-note${note?.error ? ' is-error' : ''}`} role="status">{note?.text}</p>
 
-      <ul ref={listRef} tabIndex={-1} aria-label={mod.label} className={`adm-list${mod.sheet ? ' is-sheet' : ''}${mod.thumb ? ' has-thumb' : ''}`}>
+      {shown.length > 0 && !mod.sheet && (
+        <div className="adm-cols" aria-hidden="true"><span>{mod.fields.find((f) => f.name === mod.title).label}</span><span>{content ? 'Status' : 'Received'}</span></div>
+      )}
+      <ul ref={listRef} tabIndex={-1} aria-label={mod.label} className={`adm-list${mod.sheet ? ' is-sheet' : ''}${mod.thumb ? ' has-thumb' : ''}${mod.sortable ? ' has-place' : ''}`}>
         {shown.map((item) => {
           const i = items.indexOf(item);
           return (
@@ -96,6 +100,13 @@ export default function List({ moduleKey, initial, usage }) {
               onDrop={(e) => { e.preventDefault(); if (dragId) move(dragId, i); setDragId(null); }}
               onDragEnd={() => setDragId(null)}
             >
+              {mod.sortable && (
+                <div className="adm-place">
+                  <button type="button" disabled={!canSort || busy || i === 0} onClick={() => move(item.id, i - 1)}><Arrow /><span className="vh">Move {nameOf(item)} up</span></button>
+                  <span aria-hidden="true">{i + 1}</span>
+                  <button type="button" disabled={!canSort || busy || i === items.length - 1} onClick={() => move(item.id, i + 1)}><Arrow down /><span className="vh">Move {nameOf(item)} down</span></button>
+                </div>
+              )}
               {mod.thumb && (
                 <div className="adm-thumb">{item[mod.thumb] && <img src={item[mod.thumb]} alt="" loading="lazy" draggable={false} />}</div>
               )}
@@ -108,13 +119,7 @@ export default function List({ moduleKey, initial, usage }) {
                 {content && item.updatedAt && <small>Edited {formatDate(item.updatedAt)}</small>}
               </div>
               <div className="adm-acts" role="group" aria-label={`Actions for ${nameOf(item)}`}>
-                {canSort && (
-                  <>
-                    <button type="button" className="adm-act" disabled={busy || i === 0} onClick={() => move(item.id, i - 1)}>Up</button>
-                    <button type="button" className="adm-act" disabled={busy || i === items.length - 1} onClick={() => move(item.id, i + 1)}>Down</button>
-                  </>
-                )}
-                <a className="adm-act" href={`/admin/${mod.key}/${item.id}`} draggable={false}>Edit</a>
+                <a className="adm-act is-main" href={`/admin/${mod.key}/${item.id}`} draggable={false}>Edit</a>
                 <button type="button" className="adm-act" onClick={() => setDialog({ type: 'preview', item })}>Preview</button>
                 {content ? (
                   <button type="button" className="adm-act" disabled={busy} onClick={() => setItemStatus(item, item.status === 'published' ? 'draft' : 'published')}>
@@ -135,8 +140,8 @@ export default function List({ moduleKey, initial, usage }) {
         <div className="adm-empty">
           <h2>{items.length ? 'Nothing matches' : `No ${mod.label.toLowerCase()} yet`}</h2>
           {items.length > 0
-            ? <button type="button" className="btn btn-line" onClick={() => { setQuery(''); setStatus('all'); }}>Clear filters</button>
-            : <a className="btn btn-line" href={`/admin/${mod.key}/new`}>Add the first one</a>}
+            ? <button type="button" className="btn btn-quiet" onClick={() => { setQuery(''); setStatus('all'); }}>Clear filters</button>
+            : <a className="btn btn-quiet" href={`/admin/${mod.key}/new`}>Add the first one</a>}
         </div>
       )}
 
@@ -144,8 +149,8 @@ export default function List({ moduleKey, initial, usage }) {
         <Dialog title="Preview" className="is-wide" onClose={() => setDialog(null)}>
           <Preview moduleKey={mod.key} data={dialog.item} />
           <div className="adm-dialog-acts">
-            <button type="button" className="btn btn-line" onClick={() => setDialog(null)}>Close</button>
-            <a className="btn btn-ink" href={`/admin/${mod.key}/${dialog.item.id}`}>Edit {mod.one}</a>
+            <button type="button" className="btn btn-quiet" onClick={() => setDialog(null)}>Close</button>
+            <a className="btn" href={`/admin/${mod.key}/${dialog.item.id}`}>Edit {mod.one}</a>
           </div>
         </Dialog>
       )}

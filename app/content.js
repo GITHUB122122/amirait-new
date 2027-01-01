@@ -1,5 +1,5 @@
-// Fixed site copy: navigation, contact details, policies and AI pages.
-// Projects, services, reviews, videos and images live in MongoDB and are read through lib/site.js.
+// The website's original copy. Navigation and policies are used from here directly. Everything else is
+// the starting point for the admin's forms (lib/defaults.js); pages read the current version through lib/site.js.
 export const nav = [
   { label: 'Services', href: '/services', id: 'services' },
   { label: 'AI and automation', href: '/ai-services', id: 'ai' },
@@ -14,6 +14,19 @@ export const steps = [
   { title: 'Define requirements', text: 'Lay out a basic plan of what, how and where. Not sure yet? We will help you work it out.' },
   { title: 'Request a meeting', text: 'Tell us a time that suits you and we will be there.' },
   { title: 'Final solution', text: 'We share the plan, get your approval and deliver on time.' },
+];
+
+// Published on amirait.com: the results counters, then the mission, vision and values.
+export const achievements = [
+  { value: '150+', label: 'Satisfied clients' },
+  { value: '200+', label: 'Finished projects' },
+  { value: '12+', label: 'Skilled experts' },
+  { value: '50+', label: 'Media posts' },
+];
+export const purpose = [
+  { title: 'Our mission', text: 'We help businesses grow by building custom software, websites and digital marketing that actually work. We listen first, then deliver exactly what you need.' },
+  { title: 'Our vision', text: 'To be a globally recognised leader in web development and IT solutions, known for exceptional service and continuous innovation.' },
+  { title: 'Our values', text: 'We put customers first, work with integrity, build lasting partnerships and keep improving as technology changes.' },
 ];
 
 export const contact = {

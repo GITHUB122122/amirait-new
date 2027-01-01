@@ -1,37 +1,33 @@
+import Image from 'next/image';
 import Shell from '../components/Shell';
 import { Brands, Closing, Steps } from '../components/Sections';
-import { aiService, moreCapabilities, moreServices } from '../content';
-import { getReviews, getServices } from '../../lib/site';
+import { getAiService, getMoreServices, getReviews, getServices, getSettings, pageMeta } from '../../lib/site';
 
-export const metadata = {
-  title: 'About us',
-  description: 'Amirait is a team of web, AI, marketing and design specialists in Dehradun, India, building tailored solutions for growing businesses.',
-  alternates: { canonical: '/about' },
-};
+export const generateMetadata = () => pageMeta('about');
+
+const size = (a) => parseInt(a.value.replace(/\D/g, ''), 10) || 0;
 
 export default async function About() {
-  const [services, reviews] = await Promise.all([getServices(), getReviews()]);
-  const quote = reviews.find((r) => r.name === 'Artistic World Of Leather') || reviews[0];
+  const [services, reviews, aiService, moreServices, { about }] = await Promise.all([getServices(), getReviews(), getAiService(), getMoreServices(), getSettings()]);
+  // Smallest first, so the blocks in the opening step up
+  const facts = [...about.achievements].sort((a, b) => size(a) - size(b));
+  const quote = reviews.find((r) => r.about) || reviews.find((r) => r.name === 'Artistic World Of Leather') || reviews[0];
 
   return (
     <Shell current="about" over>
-      <section className="open open-over on-sage" aria-labelledby="ab-title">
+      <section className="who" aria-labelledby="ab-title">
         <div className="wide">
-          <h1 id="ab-title" className="t0">We deliver solutions, not just services.</h1>
-          <p className="say">
-            We provide tailored solutions that align with your business goals and drive growth. Our team of 12+ experts
-            has finished 200+ projects for 150+ clients.
-          </p>
-          <div className="pair notes">
-            <div>
-              <h2 className="t3">Digital strategy that works</h2>
-              <p>Our expert team crafts digital strategies that transform businesses, from websites to apps, with seamless performance and user engagement.</p>
-            </div>
-            <div>
-              <h2 className="t3">Helping businesses evolve</h2>
-              <p>We are committed to helping businesses move forward through modern website design, development and digital marketing.</p>
+          <div className="who-copy">
+            <h1 id="ab-title" className="t0">{about.title}</h1>
+            <p className="lead">{about.text}</p>
+            <div className="who-notes">
+              {about.notes.map((n) => <div key={n.title}><h2>{n.title}</h2><p>{n.text}</p></div>)}
             </div>
           </div>
+          <div className="who-view"><div><Image src="/screens/hero/about-photo.webp" width={1800} height={1000} alt="" priority sizes="(max-width: 900px) 100vw, 60vw" /></div></div>
+          <dl className="who-facts">
+            {facts.map((f, i) => <div key={f.label} style={{ '--i': i }}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+          </dl>
         </div>
       </section>
 
@@ -41,7 +37,7 @@ export default async function About() {
           <ul className="names">
             {services.map((s) => <li key={s.id}><a href={s.href}>{s.name}</a></li>)}
             {[aiService, ...moreServices].map((s) => <li key={s.id}><a href={s.href}>{s.name}</a></li>)}
-            {moreCapabilities.map((c) => <li key={c}>{c}</li>)}
+            {about.capabilities.map((c) => <li key={c}>{c}</li>)}
           </ul>
         </div>
       </section>

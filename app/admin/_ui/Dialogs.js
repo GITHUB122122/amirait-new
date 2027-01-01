@@ -34,7 +34,7 @@ export function DeleteDialog({ mod, item, usedBy, onClose, onDelete }) {
     return (
       <Dialog title="This image is in use" onClose={onClose}>
         <p><strong>{item[mod.title]}</strong> is used by {usedBy.join(', ')}. Choose another image there first, then delete this one.</p>
-        <div className="adm-dialog-acts"><button type="button" className="btn btn-ink" onClick={onClose}>Close</button></div>
+        <div className="adm-dialog-acts"><button type="button" className="btn" onClick={onClose}>Close</button></div>
       </Dialog>
     );
   }
@@ -53,8 +53,8 @@ export function DeleteDialog({ mod, item, usedBy, onClose, onDelete }) {
       <p><strong>{item[mod.title] || 'Untitled'}</strong> will be removed for good. This cannot be undone.</p>
       <p className="adm-form-error" role="alert">{error}</p>
       <div className="adm-dialog-acts">
-        <button type="button" className="btn btn-line" onClick={onClose}>Keep it</button>
-        <button type="button" className="btn adm-danger" disabled={busy} onClick={confirm}>Delete {mod.one}</button>
+        <button type="button" className="btn btn-quiet" onClick={onClose}>Keep it</button>
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={confirm}>Delete {mod.one}</button>
       </div>
     </Dialog>
   );

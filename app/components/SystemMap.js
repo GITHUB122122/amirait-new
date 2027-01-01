@@ -1,4 +1,4 @@
-import { automation } from '../content';
+import { getCompany, getSettings } from '../../lib/site';
 
 const PAPER = '#faf9f6', INK = '#26282c', BLUE = '#1746f5', LINE = '#cfcabd', QUIET = '#5f6168';
 const T = ({ s = 14, w = 500, f = INK, ...p }) => <text fontSize={s} fontWeight={w} fill={f} {...p} />;
@@ -8,9 +8,9 @@ const Bars = ({ at, h = 6, f = LINE }) => at.map(([x, y, w]) => <rect key={`${x}
 /*
   The parts our automation connects, drawn as the things themselves. `step` is the service in the
   list that fills each one in, `wire` its outline, `done` the finished part, `d` its route to the core.
-  Everything here is an example: opening hours are ours, nothing else stands for real data.
+  Everything here is an example: opening hours are ours, from the admin, and nothing else stands for real data.
 */
-const NODES = [
+const nodes = ({ days, hours }) => [
   {
     name: 'Documents', x: 0, y: 262, w: 150, h: 156, step: 0, d: 'M150 340H306',
     wire: 'M18 30H98M18 50H132M18 66H132M18 82H110M18 100H132V138H18Z',
@@ -34,7 +34,7 @@ const NODES = [
   {
     name: 'WhatsApp', x: 24, y: 486, w: 220, h: 168, step: 3, out: true, d: 'M244 566H322Q340 566 340 548V402',
     wire: 'M12 14H162V50H12ZM58 62H208V116H58ZM12 130H130V154H12Z',
-    done: <><path d="M12 22a8 8 0 0 1 8-8H168a8 8 0 0 1 8 8V42a8 8 0 0 1-8 8H12Z" fill="#fff" stroke={LINE} /><T x="24" y="37" s="13">When are you open?</T><path d="M52 70a8 8 0 0 1 8-8H200a8 8 0 0 1 8 8V112H60a8 8 0 0 1-8-8Z" fill="#dcefe0" /><T x="64" y="83" s="13">Monday to Saturday,</T><T x="64" y="101" s="13">9am to 10pm.</T><rect x="52" y="124" width="156" height="30" rx="5" fill="none" stroke="#2c7a4b" strokeWidth="1.5" /><T x="130" y="144" s="13" w="650" f="#23663e" textAnchor="middle">Talk to a person</T></>,
+    done: <><path d="M12 22a8 8 0 0 1 8-8H168a8 8 0 0 1 8 8V42a8 8 0 0 1-8 8H12Z" fill="#fff" stroke={LINE} /><T x="24" y="37" s="13">When are you open?</T><path d="M52 70a8 8 0 0 1 8-8H200a8 8 0 0 1 8 8V112H60a8 8 0 0 1-8-8Z" fill="#dcefe0" /><T x="64" y="83" s="13">{days.length < 20 ? `${days},` : 'We are open from'}</T><T x="64" y="101" s="13">{`${hours}.`}</T><rect x="52" y="124" width="156" height="30" rx="5" fill="none" stroke="#2c7a4b" strokeWidth="1.5" /><T x="130" y="144" s="13" w="650" f="#23663e" textAnchor="middle">Talk to a person</T></>,
   },
   {
     name: 'Reports', x: 528, y: 486, w: 220, h: 160, step: 4, out: true, d: 'M528 566H438Q420 566 420 548V402',
@@ -44,14 +44,15 @@ const NODES = [
 ];
 const LINES = [76, 152, 228, 304, 380, 456, 532, 608, 684];
 
-export function MapDrawing() {
+export async function MapDrawing() {
+  const company = await getCompany();
   return (
     <svg className="map" viewBox="-6 -4 772 668" aria-hidden="true" focusable="false">
       <g className="map-set">
         <path d={LINES.map((x) => `M${x} 0V664`).join('') + [36, 112, 188, 264, 340, 416, 492, 568, 644].map((y) => `M0 ${y}H760`).join('')} />
         {[112, 178, 252, 324].map((r) => <circle key={r} cx="380" cy="340" r={r} />)}
       </g>
-      {NODES.map((n) => (
+      {nodes(company).map((n) => (
         <g key={n.name} data-piece={n.step} className="map-node">
           <path className="map-bed" d={n.d} /><path className="map-route" d={n.d} pathLength="1" />
           <path className="map-pulse" d={n.d} pathLength="1" style={n.out ? { animationDirection: 'reverse' } : undefined} />
@@ -71,7 +72,8 @@ export function MapDrawing() {
   Each part starts as an outline and becomes the real thing as its service is read.
   It describes what we offer and contacts no outside service.
 */
-export default function SystemMap() {
+export default async function SystemMap() {
+  const { automation } = (await getSettings()).ai;
   return (
     <div className="system" data-system>
       <div className="system-stage"><div><MapDrawing /><p className="system-note">An example of how the parts can connect.</p></div></div>

@@ -54,7 +54,7 @@ try {
     for (const [order, item] of items.entries()) {
       const _id = `${key}:${item[idField]}`;
       if (await done.findOne({ _id })) continue;
-      const { data, errors } = validate(mod, { ...item, status: 'published' });
+      const { data, errors } = validate(mod, { ...item, status: 'published' }, item);
       if (errors) throw new Error(`${_id} is not valid: ${JSON.stringify(errors)}`);
       if (mod.sortable) data.order = order;
       if (key === 'media') {

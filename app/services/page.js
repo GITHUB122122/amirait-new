@@ -1,17 +1,12 @@
 import Shell from '../components/Shell';
 import Visual, { groundOf } from '../components/Visual';
 import { Closing } from '../components/Sections';
-import { aiService, moreCapabilities, moreServices } from '../content';
-import { getServices } from '../../lib/site';
+import { getAiService, getMoreServices, getServices, getSettings, pageMeta } from '../../lib/site';
 
-export const metadata = {
-  title: 'Services',
-  description: 'Web and app development, AI and automation, digital marketing, SEO, Google Ads, Meta Ads, graphic design and business development from Amirait.',
-  alternates: { canonical: '/services' },
-};
+export const generateMetadata = () => pageMeta('services');
 
 export default async function Services() {
-  const services = await getServices();
+  const [services, aiService, moreServices, { about }] = await Promise.all([getServices(), getAiService(), getMoreServices(), getSettings()]);
   const [web, app, ...rest] = services;
   const all = [web, app, aiService, ...rest, ...moreServices].filter(Boolean);
   return (
@@ -37,12 +32,14 @@ export default async function Services() {
         ))}
       </div>
 
-      <section className="band on-stone" aria-labelledby="more-title">
-        <div className="wide">
-          <h2 id="more-title" className="t2">We also help with</h2>
-          <ul className="names">{moreCapabilities.map((m) => <li key={m}>{m}</li>)}</ul>
-        </div>
-      </section>
+      {about.capabilities.length > 0 && (
+        <section className="band on-stone" aria-labelledby="more-title">
+          <div className="wide">
+            <h2 id="more-title" className="t2">We also help with</h2>
+            <ul className="names">{about.capabilities.map((m) => <li key={m}>{m}</li>)}</ul>
+          </div>
+        </section>
+      )}
 
       <Closing title="Not sure what you need?" text="Describe the problem and we will recommend the right service." label="Ask our team" />
     </Shell>

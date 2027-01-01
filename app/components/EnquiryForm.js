@@ -1,11 +1,14 @@
+import { getCompany } from '../../lib/site';
+
 /*
   The enquiry form, shared by the homepage and the contact page. It posts to
   /api/contact with or without JavaScript; components/Site.js adds inline feedback.
   `from` tells the API which page to return to when there is no JavaScript.
 */
-export default function EnquiryForm({ services, from }) {
+export default async function EnquiryForm({ services, from }) {
+  const { email } = await getCompany();
   return (
-    <form className="form" action="/api/contact" method="post" data-form noValidate>
+    <form className="form" action="/api/contact" method="post" data-form={email} noValidate>
       {from && <input type="hidden" name="from" value={from} />}
       <div className="field">
         <label htmlFor="f-name">Your name</label>

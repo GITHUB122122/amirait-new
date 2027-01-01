@@ -2,25 +2,23 @@ import Shell from '../components/Shell';
 import SystemMap from '../components/SystemMap';
 import Visual from '../components/Visual';
 import { Closing } from '../components/Sections';
-import { aiSite, contact } from '../content';
+import { aiSite } from '../content';
+import { getCompany, getSettings, pageMeta } from '../../lib/site';
 
-export const metadata = {
-  title: 'AI and automation',
-  description: 'AI chatbots, custom assistants, email and WhatsApp automation and workflow automation from Amirait, tailored to your business.',
-  alternates: { canonical: '/ai-services' },
-};
+export const generateMetadata = () => pageMeta('ai');
 
 const answer = 'Amirait designs and develops websites and apps, builds AI solutions and automation, and runs digital marketing for businesses that want to grow.'.split(' ');
 const stored = ['Web development services', 'App development', 'Digital marketing services'];
-const phone = contact.phones[0];
 
-export default function AiServices() {
+export default async function AiServices() {
+  const [{ ai }, { phones: [phone] }] = await Promise.all([getSettings(), getCompany()]);
+  const groups = [...new Set(ai.offers.map((o) => o.group))].map((name) => ({ name, items: ai.offers.filter((o) => o.group === name) }));
   return (
     <Shell current="ai" over>
       <section className="sheet on-ivory" aria-labelledby="ax-title">
         <div className="sheet-copy">
-          <h1 id="ax-title" className="t0">AI solutions for your business</h1>
-          <p className="lead">We build intelligent automation, AI chatbots, content generation and custom AI solutions tailored to your business.</p>
+          <h1 id="ax-title" className="t0">{ai.title}</h1>
+          <p className="lead">{ai.text}</p>
           <div className="row">
             <a className="btn" href="/contact?service=ai">Book a free consultation</a>
             <a className="btn btn-quiet" href={`tel:${phone.tel}`}>Call {phone.label}</a>
@@ -71,8 +69,8 @@ export default function AiServices() {
         <div className="wide">
           <h2 className="t1" id="axs-title">AI services we offer</h2>
           <div className="groups">
-            {aiSite.groups.map((g) => (
-              <div key={g.name}><h3 className="t3">{g.name}</h3><dl>{g.items.map(([n, t]) => <div key={n}><dt>{n}</dt><dd>{t}</dd></div>)}</dl></div>
+            {groups.map((g) => (
+              <div key={g.name}><h3 className="t3">{g.name}</h3><dl>{g.items.map((o) => <div key={o.name}><dt>{o.name}</dt><dd>{o.text}</dd></div>)}</dl></div>
             ))}
           </div>
         </div>
@@ -81,7 +79,7 @@ export default function AiServices() {
       <section className="band on-sage" aria-labelledby="sol-title">
         <div className="wide">
           <h2 className="t2" id="sol-title">AI solutions we build</h2>
-          <ul className="names">{aiSite.solutions.map((s) => <li key={s}>{s}</li>)}</ul>
+          <ul className="names">{ai.solutions.map((s) => <li key={s}>{s}</li>)}</ul>
         </div>
       </section>
 
@@ -91,7 +89,7 @@ export default function AiServices() {
             <h2 className="t1" id="axp-title">How we build it</h2>
             <p className="lead">Nine stages, from the first conversation to looking after the system once it is live.</p>
           </div>
-          <ol className="steps steps-nine">{aiSite.process.map(([n, t]) => <li key={n}><h3>{n}</h3><p>{t}</p></li>)}</ol>
+          <ol className="steps steps-nine">{ai.process.map((p) => <li key={p.name}><h3>{p.name}</h3><p>{p.text}</p></li>)}</ol>
         </div>
       </section>
 
@@ -99,9 +97,9 @@ export default function AiServices() {
         <div className="wide pair pair-top">
           <h2 className="t1" id="why-title">Why businesses choose us for AI</h2>
           <div>
-            <ul className="scope">{aiSite.why.map((w) => <li key={w}>{w}</li>)}</ul>
+            <ul className="scope">{ai.why.map((w) => <li key={w}>{w}</li>)}</ul>
             <h3 className="t3 stack">Technology we work with</h3>
-            <p>{aiSite.stack.join(', ')}</p>
+            <p>{ai.stack.join(', ')}</p>
           </div>
         </div>
       </section>
@@ -109,7 +107,7 @@ export default function AiServices() {
       <section className="band band-tight" aria-labelledby="faq-title">
         <div className="wide pair pair-top">
           <h2 className="t1" id="faq-title">Common questions</h2>
-          <div className="faq">{aiSite.faq.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          <div className="faq">{ai.faq.map((f, i) => <details key={f.question} open={i === 0}><summary>{f.question}</summary><p>{f.answer}</p></details>)}</div>
         </div>
       </section>
 

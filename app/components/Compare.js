@@ -18,20 +18,24 @@ export function Compare({ lines, shot, label, still = false, at = 24, className 
   );
 }
 
-/* One of the real websites, on a desktop screen or a phone. */
-export default function SiteCompare({ id, phone = false, still, at, sizes, className = '' }) {
-  const site = websites.find((w) => w.id === id);
-  const src = `/screens/${id}${phone ? '-m' : ''}`;
+/*
+  One of the real websites, on a desktop screen or a phone. `site` is a website from the admin;
+  `id` is one of the originals, used where the picture illustrates a page. Without a structure
+  drawing the finished screen stands alone.
+*/
+export default function SiteCompare({ id, site = websites.find((w) => w.id === id), phone = false, still, at, sizes, className = '' }) {
+  const file = `/screens/${id}${phone ? '-m' : ''}`;
+  const [shot, lines] = id ? [`${file}.webp`, `${file}-lines.webp`] : phone ? [site.phone, site.phoneLines] : [site.shot, site.shotLines];
   const size = phone ? { width: 780, height: 1560 } : { width: 1800, height: 1000 };
   const fit = sizes || (phone ? '(max-width: 640px) 70vw, 28vw' : '(max-width: 900px) 94vw, 60vw');
   return (
     <Compare
-      still={still}
-      at={at}
+      still={still || !lines}
+      at={lines ? at : 0}
       className={`${phone ? 'cmp-phone' : 'cmp-desk'} ${className}`}
       label={`${site.name}: move between the page structure and the finished website`}
-      lines={<Image src={`${src}-lines.webp`} {...size} alt="" sizes={fit} data-early />}
-      shot={<Image src={`${src}.webp`} {...size} alt={still ? '' : `${site.name} website${phone ? ' on a phone' : ''}`} sizes={fit} data-early />}
+      lines={lines && <Image src={lines} {...size} alt="" sizes={fit} data-early />}
+      shot={<Image src={shot} {...size} alt={still ? '' : `${site.name} website${phone ? ' on a phone' : ''}`} sizes={fit} data-early />}
     />
   );
 }

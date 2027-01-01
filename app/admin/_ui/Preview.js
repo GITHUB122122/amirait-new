@@ -1,5 +1,4 @@
 import { formatDate } from '../../../lib/admin/modules';
-import { sketches } from '../../components/Sketches';
 
 /* A proof of the item in the site's own type and colours. Used live beside the editor and in the list's preview dialog. */
 const Hold = ({ value, children }) => (value ? value : <span className="pv-hold">{children}</span>);
@@ -13,7 +12,6 @@ const proofs = {
       <p className="pv-sub"><Hold value={d.sector}>Sector and place</Hold></p>
       <p><Hold value={d.made}>What we made</Hold></p>
       {d.gallery.length > 0 && <div className="pv-thumbs">{d.gallery.map((src) => <img key={src} src={src} alt="" />)}</div>}
-      {d.logo && <img className="pv-logo" src={d.logo} alt={`${d.client} logo`} />}
     </article>
   ),
   'video-testimonials': (d) => (
@@ -29,16 +27,13 @@ const proofs = {
   reviews: (d) => (
     <figure className="pv-review">
       <blockquote><p>{d.quote ? `“${d.quote}”` : <span className="pv-hold">The review text</span>}</p></blockquote>
-      {d.showHome && d.homeQuote && <p className="pv-sub">On the homepage: “{d.homeQuote}”</p>}
       <figcaption><strong><Hold value={d.name}>Reviewer name</Hold></strong><span><Hold value={d.when}>When it was left</Hold></span></figcaption>
     </figure>
   ),
   services: (d) => (
     <article className="pv-service">
-      {sketches[d.sketch] && <svg viewBox="0 0 300 236" className="sketch-svg is-on pv-sketch" aria-hidden="true">{sketches[d.sketch]}</svg>}
-      <p className="pv-sub"><Hold value={d.name}>Service name</Hold></p>
-      <h3><Hold value={d.title}>Page heading</Hold></h3>
-      <p><Hold value={d.intro}>Page introduction</Hold></p>
+      <h3><Hold value={d.name}>Service name</Hold></h3>
+      <p><Hold value={d.intro}>Full description</Hold></p>
       {d.scope.some(Boolean) && <ul>{d.scope.filter(Boolean).map((s, i) => <li key={i}>{s}</li>)}</ul>}
       <h4>In lists</h4>
       <p><Hold value={d.summary}>Short summary</Hold></p>

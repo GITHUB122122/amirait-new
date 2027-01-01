@@ -28,7 +28,6 @@ export default function Site() {
     const setMenu = (open) => {
       header.toggleAttribute('data-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
-      menuBtn.textContent = open ? 'Close' : 'Menu';
       document.documentElement.classList.toggle('is-locked', open);
       if (open) lenis?.stop(); else lenis?.start();
     };
@@ -67,7 +66,13 @@ export default function Site() {
     /* ---------- Homepage opening: a website is made behind the words ---------- */
     let alive = true;
     const hero = $('[data-hero]');
-    if (hero && !reduce) startBuild();
+    let stopBuild = null;
+    if (hero && !reduce) {
+      startBuild();
+      // Turning the device changes the scene, so it is taken down and made again for the new shape.
+      on(matchMedia('(max-aspect-ratio: 1/1)'), 'change', () => { if (stopBuild) { stopBuild(); startBuild(); } });
+      off.push(() => stopBuild?.());
+    }
 
     async function startBuild() {
       const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]);
@@ -83,6 +88,12 @@ export default function Site() {
       const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
       hero.classList.toggle('is-tall', tall);
       const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+      if (tall) {
+        const draw = buildTall(gsap, tl);
+        ScrollTrigger.refresh();
+        stopBuild = () => { stopBuild = null; draw.revert(); tl.scrollTrigger?.kill(); tl.revert(); gsap.set('.says .rise > span', { clearProps: 'all' }); hero.classList.remove('is-live', 'is-tall'); gsap.ticker.remove(tick); lenis.destroy(); lenis = null; };
+        return;
+      }
 
       // The scene: its layout draws itself on arrival, then the scroll sets each real part in
       // place, brings up the colour and pulls the camera back. Everything is a plain transform.
@@ -90,8 +101,8 @@ export default function Site() {
       const draw = gsap.fromTo('[data-draw]', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.2, ease: 'power2.inOut' });
       const near = (at) => () => innerHeight * (at + 0.015) - cam.offsetTop; // puts the middle screen at this height
       const full = 0.625; // hero.css lays the scene out 1.6 times larger
-      const back = tall ? 0.96 : 0.955;
-      tl.fromTo(cam, { scale: full * (tall ? 3 : 2.55), y: near(tall ? 0.74 : 0.61), rotationX: 14, rotationY: -10, rotation: -2, transformPerspective: 2600 }, { scale: full * (tall ? 2.5 : 2.15), y: near(0.5), rotationX: 5, rotationY: 9, rotation: 1.5, duration: 3.4, ease: 'sine.inOut' }, 0)
+      const back = 0.955;
+      tl.fromTo(cam, { scale: full * 2.55, y: near(0.61), rotationX: 14, rotationY: -10, rotation: -2, transformPerspective: 2600 }, { scale: full * 2.15, y: near(0.5), rotationX: 5, rotationY: 9, rotation: 1.5, duration: 3.4, ease: 'sine.inOut' }, 0)
         .to(cam, { scale: full * back, y: 0, rotationX: 0, rotationY: 0, rotation: 0, duration: 2.8, ease: 'power2.inOut' }, 3.4)
         .to(cam, { scale: full, duration: 2, ease: 'sine.out' }, 6.2)
         .fromTo('[data-lines]', { scale: back }, { scale: 1, duration: 2, ease: 'sine.out' }, 6.2)
@@ -110,22 +121,22 @@ export default function Site() {
       const lean = { duration: 0.9, ease: 'power3.out' };
       const leanX = gsap.quickTo(view, 'x', lean);
       const leanY = gsap.quickTo(view, 'y', lean);
-      on(window, 'pointermove', (e) => {
+      const follow = (e) => {
         if (e.pointerType === 'touch') return;
         leanX((0.5 - e.clientX / innerWidth) * innerWidth * 0.024);
         leanY((0.5 - e.clientY / innerHeight) * innerHeight * 0.024);
-      }, { passive: true });
+      };
+      window.addEventListener('pointermove', follow, { passive: true });
 
       // Words: each statement leaves through its own edge before the next one rises.
       const lines = (n) => `[data-say="${n}"] .rise > span`;
       const last = $('[data-say="2"]', hero);
       const size = (s) => parseFloat(getComputedStyle($(s, hero)).fontSize);
-      const late = tall ? 4.7 : 5.6;
+      const late = 5.6;
       const rise = { yPercent: 0, rotate: 0, duration: 0.8, stagger: 0.18, ease: 'power3.out' };
       const leave = { yPercent: -130, duration: 0.7, stagger: 0.12, ease: 'power2.in' };
       gsap.set('.say .rise > span', { yPercent: 130, rotate: 3 });
       gsap.set('[data-finale] .rise > span', { yPercent: 130 });
-      off.push(() => gsap.set('.says .rise > span', { clearProps: 'all' }));
       // Its own entrance may still be running here, so the resting state is stated, not measured.
       tl.fromTo('[data-open-more]', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.6, ease: 'power1.in' }, 0.1)
         .to('.open .rise', { yPercent: -60, autoAlpha: 0, duration: 0.7, stagger: 0.12, ease: 'power2.in' }, 0.3)
@@ -142,7 +153,49 @@ export default function Site() {
         .fromTo('[data-finale-cta]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 7.35)
         .to({}, { duration: 0.7 }, 8.2);
       ScrollTrigger.refresh();
-      off.push(() => { draw.revert(); tl.scrollTrigger?.kill(); tl.revert(); hero.classList.remove('is-live', 'is-tall'); gsap.ticker.remove(tick); lenis.destroy(); lenis = null; gsap.set(view, { clearProps: 'transform' }); });
+      stopBuild = () => { stopBuild = null; window.removeEventListener('pointermove', follow); draw.revert(); tl.scrollTrigger?.kill(); tl.revert(); gsap.set('.says .rise > span', { clearProps: 'all' }); hero.classList.remove('is-live', 'is-tall'); gsap.ticker.remove(tick); lenis.destroy(); lenis = null; gsap.set(view, { clearProps: 'transform' }); };
+    }
+
+    /* The opening on upright screens. A phone is drawn below the words, the build line turns the
+       drawing into the finished phone, then it is set down beside the monitor. Each move waits for
+       the words in its way to leave. Positions are measured, so they follow any screen size. */
+    function buildTall(gsap, tl) {
+      const hand = $('[data-hand]', hero);
+      const cam = $('[data-cam]', hero);
+      const more = $('[data-open-more]', hero);
+      const high = () => $('.hero-stage', hero).offsetHeight;
+      const wide = () => $('.mon-main', hero).offsetWidth / 1.6; // the monitor as it finally appears
+      const level = () => cam.offsetTop - high() * 0.015;
+      const show = 'inset(0% 0% 0% 0%)';
+      const draw = gsap.fromTo('[data-hand-wire]', { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: show, duration: 1.8, delay: 0.5, ease: 'power2.inOut' });
+      const words = { yPercent: 0, rotate: 0, duration: 0.7, stagger: 0.16, ease: 'power3.out' };
+      const leave = { yPercent: -130, duration: 0.6, stagger: 0.1, ease: 'power2.in' };
+      gsap.set('.say .rise > span', { yPercent: 130, rotate: 3 });
+      gsap.set('[data-finale] .rise > span', { yPercent: 130 });
+
+      tl.fromTo(more, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -30, duration: 0.5, ease: 'power1.in' }, 0.1)
+        .to('.open .rise', { yPercent: -60, autoAlpha: 0, duration: 0.6, stagger: 0.1, ease: 'power2.in' }, 0.25)
+        // Up to the middle of the view, turning a little
+        .fromTo(hand, { x: 0, y: () => more.offsetTop + more.offsetHeight + Math.max(22, high() * 0.036), scale: 1, rotationY: 0, transformPerspective: 1500 }, { y: () => high() * 0.3, scale: 0.8, rotationY: -13, duration: 1.4, ease: 'sine.inOut' }, 0.55)
+        // The build line crosses, drawing on its right and finished phone on its left
+        .fromTo('[data-hand-made]', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: show, duration: 1.3, ease: 'power1.inOut' }, 1)
+        .fromTo('[data-hand-line]', { left: '0%', autoAlpha: 0 }, { left: '100%', duration: 1.3, ease: 'power1.inOut' }, 1)
+        .to('[data-hand-line]', { autoAlpha: 1, duration: 0.1 }, 1)
+        .to('[data-hand-line]', { autoAlpha: 0, duration: 0.2 }, 2.25)
+        .fromTo(hand, { '--made': 0 }, { '--made': 1, duration: 0.5, immediateRender: false }, 2.1)
+        .to('[data-say="1"] .rise > span', words, 1.3)
+        .to(hand, { rotationY: 11, duration: 1.5, ease: 'sine.inOut' }, 1.95)
+        .to('[data-say="1"] .rise > span', leave, 3.1)
+        // Down to its place beside the other screens
+        .to(hand, { x: () => wide() * 0.35, y: () => level() + wide() * 0.1, scale: () => (wide() * 0.25) / hand.offsetWidth, rotationY: 0, duration: 1.6, ease: 'power2.inOut' }, 3.5)
+        .fromTo(cam, { scale: 0.625, y: () => high() - level() + wide() * 0.34 }, { y: 0, duration: 1.5, ease: 'power2.out' }, 3.9)
+        .fromTo('.phone-a', { autoAlpha: 0, yPercent: 40 }, { autoAlpha: 1, yPercent: 0, duration: 0.7, ease: 'power3.out' }, 5)
+        .to('[data-say="2"] .rise > span', words, 4.9)
+        .fromTo('[data-lines]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'power1.inOut' }, 5.5)
+        .to('[data-finale] .rise > span', { yPercent: 0, duration: 0.6, stagger: 0.14, ease: 'power3.out' }, 5.5)
+        .fromTo('[data-finale-cta]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 5.85)
+        .to({}, { duration: 0.6 }, 6.4);
+      return draw;
     }
 
     /* ---------- Services list: a click shows a service, a click on the one showing opens its page ---------- */
@@ -250,6 +303,7 @@ export default function Site() {
     const form = $('[data-form]');
     if (form) {
       const status = $('[data-status]', form);
+      const email = form.dataset.form;
       const q = new URLSearchParams(location.search);
       const pick = [...form.querySelectorAll('select option[data-id]')].find((o) => o.dataset.id === q.get('service'));
       if (pick) pick.selected = true;
@@ -259,7 +313,7 @@ export default function Site() {
         status.textContent = 'Thanks, your enquiry has been received.';
       } else if (q.get('contact') === 'error') {
         status.dataset.tone = 'error';
-        status.textContent = 'The enquiry was not sent. Check your name, email and message, or email info@amirait.com.';
+        status.textContent = `The enquiry was not sent. Check your name, email and message, or email ${email}.`;
       }
       on(form, 'submit', async (e) => {
         e.preventDefault();
@@ -284,7 +338,7 @@ export default function Site() {
           if (res.ok) form.reset();
         } catch {
           status.dataset.tone = 'error';
-          status.textContent = 'The message could not be sent. Check your connection, or email info@amirait.com.';
+          status.textContent = `The message could not be sent. Check your connection, or email ${email}.`;
         } finally {
           btn.disabled = false;
         }
@@ -294,11 +348,12 @@ export default function Site() {
     /* ---------- Contact details: is the studio open right now, in Dehradun time ---------- */
     const openNow = $('[data-open-now]');
     if (openNow) {
+      const [closes, opens, ...days] = openNow.dataset.openNow.split(' ').reverse();
       const tick = () => {
         const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', weekday: 'short', hourCycle: 'h23' }).formatToParts(new Date());
         const get = (t) => p.find((x) => x.type === t)?.value;
         const h = Number(get('hour'));
-        openNow.textContent = get('weekday') !== 'Sun' && h >= 9 && h < 22 ? 'We are open right now' : 'We are closed right now, but you can still write';
+        openNow.textContent = days.includes(get('weekday')) && h >= Number(opens) && h < Number(closes) ? 'We are open right now' : 'We are closed right now, but you can still write';
       };
       tick();
       timers.push(setInterval(tick, 60000));

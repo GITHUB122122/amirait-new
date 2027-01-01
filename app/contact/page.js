@@ -1,13 +1,9 @@
 import Shell from '../components/Shell';
 import EnquiryForm from '../components/EnquiryForm';
 import { ContactDetails } from '../components/Sections';
-import { getServices } from '../../lib/site';
+import { getServices, pageMeta } from '../../lib/site';
 
-export const metadata = {
-  title: 'Contact',
-  description: 'Contact Amirait in Dehradun for websites, AI, automation, apps, marketing and design. Call, email or send us your project details.',
-  alternates: { canonical: '/contact' },
-};
+export const generateMetadata = () => pageMeta('contact');
 
 export default async function Contact() {
   const services = await getServices();

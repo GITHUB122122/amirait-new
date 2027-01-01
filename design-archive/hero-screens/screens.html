@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8">
+<!-- The words and controls on the homepage hero screens. render.mjs lays them over the scenes in scenes.mjs. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=block">
+<style>
+*{box-sizing:border-box;margin:0}html,body{background:transparent}
+body{position:relative;overflow:hidden;font-family:'Mona Sans';font-weight:600;font-stretch:112%;letter-spacing:-.045em;color:#26282c;-webkit-font-smoothing:antialiased}
+.ui{position:absolute;inset:0;width:100%;height:100%}
+.ui>*{position:absolute;white-space:nowrap}
+.light{color:#fff}.nav{display:flex;gap:46px;font-size:25px;letter-spacing:-.02em;font-stretch:100%}
+.btn{padding:19px 30px;border-radius:8px;background:#1746f5;color:#fff;font-size:25px;letter-spacing:-.02em;font-stretch:100%;line-height:1}
+.big{line-height:.98}.num{font-size:206px;line-height:.86;letter-spacing:-.06em;font-weight:650}.cap{font-size:50px;letter-spacing:-.03em;font-stretch:100%;line-height:1}
+.ink .ui>*{color:#1746f5;background:none;outline:2px solid rgb(23 70 245/.55);outline-offset:5px}
+.ink .ui>[data-tag]::before{content:attr(data-tag);position:absolute;left:-5px;top:-29px;font:600 18px Consolas,monospace;letter-spacing:0}
+.ink .ui .bar{background:none!important;outline-offset:-2px}.ink .ui img{filter:brightness(0) saturate(100%) invert(24%) sepia(84%) saturate(5200%) hue-rotate(228deg) brightness(98%)}
+body[data-only] .ui>*{visibility:hidden}
+</style>
+<body><div class="ui"></div>
+<script type="module">
+const q = new URLSearchParams(location.search), only = q.get('only'), C = { blue: '#1746f5', ink: '#26282c' };
+if (q.has('ink')) document.body.classList.add('ink');
+const logo = (l, x, y, w) => `<img data-n="logo" src="/public/brand/amirait-logo${l ? '-light' : ''}.png" style="left:${x}px;top:${y}px;width:${w}px">`;
+const texts = {
+  'main': `<div class="bar" data-n="bar" data-tag="" style="left:0;top:0;width:1800px;height:116px;background:rgb(24 34 52/.5)"></div>${logo(1, 110, 30, 214)}
+  <div class="nav light" data-n="nav" data-tag="nav" style="left:796px;top:43px"><span>About us</span><span>Services</span><span>AI and automation</span><span>Contact</span></div>
+  <div class="btn" data-n="call" data-tag="button" style="left:1512px;top:27px">Get a quote</div>
+  <div class="big light" data-n="title" data-tag="h1" style="left:900px;top:206px;translate:-50% 0;font-size:132px;text-align:center">We help<br>businesses grow</div>
+  <div class="light" data-n="sub" data-tag="p" style="left:900px;top:482px;translate:-50% 0;font-size:38px;line-height:1.28;letter-spacing:-.025em;font-weight:500;font-stretch:100%;text-align:center">Custom software, websites and<br>digital marketing that actually work</div>`,
+  'web': `${logo(0, 190, 62, 236)}<div class="btn" data-tag="button" style="right:110px;top:62px">Our services</div>
+  <div class="big" data-tag="h1" style="left:190px;top:186px;font-size:108px">Websites,<br>apps and<br>marketing</div>`,
+  'ai': `${logo(1, 110, 62, 236)}<div class="btn" data-tag="button" style="right:190px;top:62px">AI services</div>
+  <div class="big light" data-tag="h1" style="left:110px;top:186px;font-size:108px">AI and<br>automation</div>`,
+  'phone-a': `${logo(0, 62, 62, 260)}${[['150+', 'Satisfied clients'], ['200+', 'Finished projects'], ['12+', 'Skilled experts']].map(([n, t], i) => `<div class="num" style="left:58px;top:${214 + i * 288}px;color:${i === 1 ? C.blue : C.ink}">${n}</div><div class="cap" style="left:66px;top:${402 + i * 288}px">${t}</div>`).join('')}`,
+  'phone-b': `${logo(1, 110, 150, 560)}<div class="cap light" style="left:0;width:780px;top:1370px;text-align:center;font-size:58px;font-weight:600">Dehradun, India</div>`,
+};
+const ui = document.querySelector('.ui'); ui.innerHTML = texts[q.get('s')];
+await document.fonts.load('600 40px "Mona Sans"'); await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode()));
+if (only) { document.body.dataset.only = only; ui.querySelector(`[data-n="${only}"]`).style.visibility = 'visible'; }
+window.rects = Object.fromEntries([...ui.querySelectorAll('[data-n]')].map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.n, [r.x, r.y, r.width, r.height]]; }));
+window.ready = true;
+</script>

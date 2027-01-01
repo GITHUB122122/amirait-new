@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { formatDate, getModule, isContent, slugify } from '../../../lib/admin/modules';
 import { call } from './client';
 import { DeleteDialog } from './Dialogs';
-import Field from './Fields';
+import { Parts, showErrors, useLeaveWarning, without } from './Form';
 import Preview from './Preview';
 
 export default function Editor({ moduleKey, item, usedBy }) {
@@ -17,9 +17,9 @@ export default function Editor({ moduleKey, item, usedBy }) {
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const formRef = useRef(null);
-  const leaving = useRef(false);
   const dirty = JSON.stringify(data) !== JSON.stringify(saved);
   const live = saved.status === 'published';
+  const leaving = useLeaveWarning(dirty);
 
   // Say what happened after a new item redirects here.
   useEffect(() => {
@@ -29,13 +29,6 @@ export default function Editor({ moduleKey, item, usedBy }) {
     window.history.replaceState(null, '', window.location.pathname);
   }, [content]);
 
-  useEffect(() => {
-    if (!dirty) return undefined;
-    const warn = (e) => { if (!leaving.current) e.preventDefault(); };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
-
   function set(patch) {
     setData((d) => {
       const next = { ...d, ...patch };
@@ -44,7 +37,7 @@ export default function Editor({ moduleKey, item, usedBy }) {
       if (slug && !saved.id && slug.from in patch && d.slug === slugify(d[slug.from])) next.slug = slugify(next[slug.from]);
       return next;
     });
-    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !(k in patch))));
+    setErrors((e) => without(e, patch));
     setNote(null);
   }
 
@@ -65,10 +58,8 @@ export default function Editor({ moduleKey, item, usedBy }) {
       setErrors({});
       setNote({ text });
     } catch (err) {
-      setErrors(err.errors || {});
       setNote({ error: true, text: err.message });
-      const first = mod.fields.find((f) => err.errors?.[f.name]);
-      if (first) formRef.current.querySelector(`#f-${first.name}`)?.focus();
+      showErrors(formRef.current, setErrors, err.errors);
     }
     setBusy(false);
   }
@@ -83,7 +74,7 @@ export default function Editor({ moduleKey, item, usedBy }) {
     <>
       <header className="adm-head">
         <div>
-          <a className="text-link" href={`/admin/${mod.key}`}>{mod.label}</a>
+          <a className="adm-back" href={`/admin/${mod.key}`}>{mod.label}</a>
           <h1>{saved.id ? saved[mod.title] || 'Untitled' : mod.key === 'enquiries' ? 'Log enquiry' : `New ${mod.one}`}</h1>
         </div>
         <a className="adm-act adm-jump" href="#proof">See preview</a>
@@ -91,14 +82,14 @@ export default function Editor({ moduleKey, item, usedBy }) {
       <div className="adm-edit">
         <form ref={formRef} className="adm-form" noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) save(data.status); }}>
           {!content && (
-            <div className="adm-field">
+            <div className="adm-field is-half">
               <label htmlFor="f-status">Status</label>
               <select id="f-status" value={data.status} onChange={(e) => set({ status: e.target.value })}>
                 {mod.states.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
               </select>
             </div>
           )}
-          {mod.fields.map((f) => <Field key={f.name} field={f} data={data} error={errors[f.name]} set={set} />)}
+          <Parts mod={mod} data={data} errors={errors} set={set} />
 
           <div className="adm-save">
             <div className="adm-save-state">
@@ -109,9 +100,9 @@ export default function Editor({ moduleKey, item, usedBy }) {
             </div>
             <div className="adm-save-acts">
               {saved.id && <button type="button" className="adm-act is-delete" onClick={() => setDeleting(true)}>Delete</button>}
-              {content && live && <button type="button" className="btn btn-line" disabled={busy} onClick={() => save('draft')}>Unpublish</button>}
-              <button type="submit" className={`btn ${content && !live ? 'btn-line' : 'btn-ink'}`} disabled={busy}>{content && !live ? 'Save draft' : 'Save changes'}</button>
-              {content && !live && <button type="button" className="btn btn-ink" disabled={busy} onClick={() => save('published')}>Publish</button>}
+              {content && live && <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => save('draft')}>Unpublish</button>}
+              <button type="submit" className={`btn ${content && !live ? 'btn-quiet' : ''}`} disabled={busy}>{content && !live ? 'Save draft' : 'Save changes'}</button>
+              {content && !live && <button type="button" className="btn" disabled={busy} onClick={() => save('published')}>Publish</button>}
             </div>
           </div>
         </form>

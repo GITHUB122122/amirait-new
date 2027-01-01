@@ -3,6 +3,8 @@ import { allow, clientIp } from '../../../lib/auth/rate-limit';
 import { connect } from '../../../lib/db/connect.js';
 import { models } from '../../../lib/db/models.js';
 import { sendEnquiry } from '../../../lib/mail';
+import { defaults } from '../../../lib/defaults.js';
+import { readSection } from '../../../lib/settings.js';
 
 /*
   Contact form. Each enquiry is saved to MongoDB, where it appears in the admin,
@@ -46,9 +48,12 @@ export async function POST(request) {
   }
 
   let saved = false;
+  // The address to offer when something fails, known even if the database is down.
+  let ours = defaults.company.email;
   try {
+    ours = (await readSection('company')).value.email;
     if (!(await allow(`contact:${clientIp(request)}`, 10, 60))) {
-      return reply(429, 'You have sent several messages already. Please email info@amirait.com instead.');
+      return reply(429, `You have sent several messages already. Please email ${ours} instead.`);
     }
     await connect();
     await models.enquiries.create({ ...entry, status: 'new' });
@@ -60,7 +65,7 @@ export async function POST(request) {
   // Mail errors can repeat addresses or server replies, so only their code is logged.
   const email = () => sendEnquiry(entry).then(() => true, (err) => (console.error('[contact] not emailed:', err.code || err.name), false));
   if (saved) after(email);
-  else if (!(await email())) return reply(502, 'The message could not be delivered. Please email info@amirait.com instead.');
+  else if (!(await email())) return reply(502, `The message could not be delivered. Please email ${ours} instead.`);
 
   return reply(200, 'Thanks, your message is on its way. We usually reply within one working day.');
 }

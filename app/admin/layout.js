@@ -1,4 +1,3 @@
-import './base.css';
 import './admin.css';
 
 export const metadata = {

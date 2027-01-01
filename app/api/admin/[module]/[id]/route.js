@@ -7,7 +7,8 @@ export const GET = adminRoute(async ({ mod, params, store }) => ({ item: await s
 /* Accepts any subset of fields. The merged result is validated, so publishing always checks the whole item. */
 export const PATCH = adminRoute(async ({ request, mod, params, store }) => {
   const input = await readJson(request);
-  const { data, errors } = validate(mod, { ...(await store.get(mod, params.id)), ...input });
+  const current = await store.get(mod, params.id);
+  const { data, errors } = validate(mod, { ...current, ...input }, current);
   if (errors) throw new AdminError(422, 'Some fields need attention.', errors);
   const item = await store.update(mod, params.id, data);
   refreshSite(mod);

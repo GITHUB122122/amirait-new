@@ -1,47 +1,37 @@
 import { requireAccess } from '../../../lib/admin/access';
-import { formatDate, getModule, moduleKeys } from '../../../lib/admin/modules';
+import { formatDate, getModule, getSection, menu } from '../../../lib/admin/modules';
 import * as store from '../../../lib/admin/store';
+import { readSettings, sectionDates } from '../../../lib/settings';
 
-export const metadata = { title: 'Overview' };
+export const metadata = { title: 'Dashboard' };
 
-export default async function Overview() {
+/* What one tab holds: how many are live, how many are drafts, and when it was last edited */
+async function summary({ key, site, count }, settings, dates) {
+  if (site) return { text: count && `${settings[key][getSection(key).fields[0].name].length} ${count}`, edited: dates[key] };
+  const items = await store.list(getModule(key));
+  const live = items.filter((i) => i.status === 'published').length;
+  return { text: `${live} ${count}${items.length > live ? ` and ${items.length - live} in draft` : ''}`, edited: items.map((i) => i.updatedAt).filter(Boolean).sort().at(-1) };
+}
+
+export default async function Dashboard() {
   await requireAccess();
-  const all = await Promise.all(moduleKeys.map(async (key) => ({ mod: getModule(key), items: await store.list(getModule(key)) })));
-  const content = all.filter(({ mod }) => mod.key !== 'enquiries');
-  const enquiries = all.find(({ mod }) => mod.key === 'enquiries').items;
+  const [settings, dates, enquiries] = await Promise.all([readSettings(), sectionDates(), store.list(getModule('enquiries'))]);
+  const content = await Promise.all(menu.map(async (m) => {
+    const parts = await Promise.all(m.tabs.map((t) => summary(t, settings, dates)));
+    return { label: m.label, href: m.tabs[0].href, text: parts.map((p) => p.text).filter(Boolean).join(', '), edited: parts.map((p) => p.edited).filter(Boolean).sort().at(-1) };
+  }));
   const waiting = enquiries.filter((e) => e.status === 'new');
 
   return (
     <>
-      <header className="adm-head"><h1>Overview</h1></header>
-      <div className="adm-over">
-        <section aria-labelledby="ov-content">
-          <h2 id="ov-content">Site content</h2>
-          <ul className="adm-ledger">
-            {content.map(({ mod, items }) => {
-              const live = items.filter((i) => i.status === 'published');
-              const drafts = items.length - live.length;
-              return (
-                <li key={mod.key}>
-                  <div className="adm-ledger-name">
-                    <a href={`/admin/${mod.key}`}>{mod.label}</a>
-                    <p>{live.length} published{drafts > 0 && `, ${drafts} in draft`}</p>
-                  </div>
-                  {mod.thumb ? (
-                    <div className="adm-strip" aria-hidden="true">
-                      {live.filter((i) => i[mod.thumb]).slice(0, 5).map((i) => <img key={i.id} src={i[mod.thumb]} alt="" loading="lazy" />)}
-                    </div>
-                  ) : (
-                    <p className="adm-ledger-text">{live.slice(0, 3).map((i) => i[mod.title]).join(', ')}{live.length > 3 && ` and ${live.length - 3} more`}</p>
-                  )}
-                  <a className="adm-act" href={`/admin/${mod.key}/new`}>Add {mod.one}</a>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-        <section aria-labelledby="ov-enq">
+      <header className="adm-head"><h1>Dashboard</h1></header>
+
+      <section className="adm-over" aria-labelledby="ov-enq">
+        <div>
           <h2 id="ov-enq">{waiting.length ? `${waiting.length} new ${waiting.length === 1 ? 'enquiry' : 'enquiries'}` : 'No new enquiries'}</h2>
+          <p><a className="link" href="/admin/enquiries">All enquiries</a></p>
+        </div>
+        {waiting.length > 0 ? (
           <ul className="adm-inbox">
             {waiting.slice(0, 4).map((e) => (
               <li key={e.id}>
@@ -51,9 +41,21 @@ export default async function Overview() {
               </li>
             ))}
           </ul>
-          <a className="text-link" href="/admin/enquiries">All enquiries</a>
-        </section>
-      </div>
+        ) : <p className="adm-quiet">Messages from the website appear here as they arrive.</p>}
+      </section>
+
+      <section className="adm-over" aria-labelledby="ov-site">
+        <h2 id="ov-site">Website</h2>
+        <ul className="adm-index">
+          {content.map((c) => (
+            <li key={c.label}>
+              <a href={c.href}>{c.label}</a>
+              <span>{c.text || 'Contact details, hours and rating'}</span>
+              <small>{c.edited ? `Edited ${formatDate(c.edited)}` : 'Not edited yet'}</small>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

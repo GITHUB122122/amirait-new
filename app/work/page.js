@@ -1,12 +1,8 @@
 import Shell from '../components/Shell';
 import { Closing, Projects, Websites } from '../components/Sections';
-import { getWork } from '../../lib/site';
+import { getWork, pageMeta } from '../../lib/site';
 
-export const metadata = {
-  title: 'Our work',
-  description: 'Websites designed and developed by Amirait, plus campaign and brand artwork for restaurants, tour operators and adventure companies.',
-  alternates: { canonical: '/work' },
-};
+export const generateMetadata = () => pageMeta('work');
 
 export default async function Work() {
   const work = await getWork();

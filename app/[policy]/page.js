@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Shell from '../components/Shell';
-import { policyDocs, policies, company } from '../content';
+import { policyDocs, policies } from '../content';
+import { describe, getCompany } from '../../lib/site';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }) {
   const { policy } = await params;
   const doc = policyDocs[policy];
   if (!doc) return {};
-  return { title: doc.title, description: doc.intro, alternates: { canonical: `/${policy}` } };
+  return describe({ title: doc.title, description: doc.intro, path: `/${policy}` });
 }
 
 const id = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -20,6 +21,7 @@ export default async function Policy({ params }) {
   const { policy } = await params;
   const doc = policyDocs[policy];
   if (!doc) notFound();
+  const company = await getCompany();
   return (
     <Shell>
       <article aria-labelledby="pl-title">

@@ -2,8 +2,7 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Shell from '../../components/Shell';
 import { Closing } from '../../components/Sections';
-import { websites } from '../../content';
-import { getServices, getWork } from '../../../lib/site';
+import { describe, getServices, getWebsites, getWork } from '../../../lib/site';
 
 // Projects published after the build are rendered on their first visit.
 export async function generateStaticParams() {
@@ -14,17 +13,17 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const w = (await getWork()).find((x) => x.slug === slug);
   if (!w) return {};
-  return {
-    title: w.client,
-    description: `${w.made} for ${w.client}, ${w.sector.toLowerCase()}. Artwork by Amirait.`,
-    alternates: { canonical: `/work/${w.slug}` },
-    openGraph: { images: [{ url: w.img.src, width: w.img.w, height: w.img.h, alt: w.img.alt }] },
-  };
+  return describe({
+    title: w.seo.title || w.client,
+    description: w.seo.description || `${w.made} for ${w.client}, ${w.sector.toLowerCase()}. Artwork by Amirait.`,
+    path: `/work/${w.slug}`,
+    image: { url: w.img.src, width: w.img.w, height: w.img.h, alt: w.img.alt },
+  });
 }
 
 export default async function Project({ params }) {
   const { slug } = await params;
-  const [work, services] = await Promise.all([getWork(), getServices()]);
+  const [work, services, websites] = await Promise.all([getWork(), getServices(), getWebsites()]);
   const design = services.find((s) => s.id === 'graphic');
   const i = work.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();

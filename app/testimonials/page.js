@@ -1,17 +1,13 @@
 import Shell from '../components/Shell';
 import VideoStories from '../components/VideoStories';
 import { Closing } from '../components/Sections';
-import { testimonialTags, company } from '../content';
-import { getReviews, getVideos } from '../../lib/site';
+import { testimonialTags } from '../content';
+import { getCompany, getReviews, getVideos, pageMeta } from '../../lib/site';
 
-export const metadata = {
-  title: 'Testimonials',
-  description: `What clients say about Amirait: rated ${company.rating.score} from ${company.rating.count} Google reviews, plus video reviews from clients.`,
-  alternates: { canonical: '/testimonials' },
-};
+export const generateMetadata = () => pageMeta('testimonials');
 
 export default async function Testimonials() {
-  const [reviews, videos] = await Promise.all([getReviews(), getVideos()]);
+  const [reviews, videos, company] = await Promise.all([getReviews(), getVideos(), getCompany()]);
   return (
     <Shell current="testimonials">
       <section className="open on-clay" aria-labelledby="ts-title">

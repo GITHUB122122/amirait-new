@@ -34,12 +34,12 @@ export default function LoginForm() {
         <div className="adm-password">
           <input id="password" name="password" type={show ? 'text' : 'password'} autoComplete="current-password" required />
           <button type="button" className="adm-act" aria-pressed={show} onClick={() => setShow(!show)}>
-            {show ? 'Hide' : 'Show'}<span className="sr-only"> password</span>
+            {show ? 'Hide' : 'Show'}<span className="vh"> password</span>
           </button>
         </div>
       </div>
       <p className="adm-form-error" role="alert">{error}</p>
-      <button className="btn btn-ink" type="submit" disabled={busy}>Sign in</button>
+      <button className="btn" type="submit" disabled={busy}>Sign in</button>
     </form>
   );
 }

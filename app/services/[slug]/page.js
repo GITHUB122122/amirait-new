@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Shell from '../../components/Shell';
 import Visual, { groundOf } from '../../components/Visual';
 import { Projects, Steps, WebsiteStrip } from '../../components/Sections';
-import { getServices, getWork } from '../../../lib/site';
+import { describe, getServices, getWork } from '../../../lib/site';
 
 // Services published after the build are rendered on their first visit.
 export async function generateStaticParams() {
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const s = (await getServices()).find((x) => x.slug === slug);
   if (!s) return {};
-  return { title: s.name, description: `${s.title}. ${s.text}`, alternates: { canonical: s.href } };
+  return describe({ title: s.seo.title || s.name, description: s.seo.description || `${s.title}. ${s.text}`, path: s.href });
 }
 
 export default async function ServicePage({ params }) {
@@ -35,7 +35,7 @@ export default async function ServicePage({ params }) {
           <nav className="crumbs" aria-label="Breadcrumb"><a href="/services">Services</a><span aria-hidden="true">/</span><span aria-current="page">{s.name}</span></nav>
           <h1 id="sd-title" className="t0">{s.name}</h1>
           <p className="lead">{s.intro}</p>
-          <div className="row"><a className="btn" href={quoteHref}>Get a quote</a></div>
+          <div className="row"><a className="btn" href={quoteHref}>Start a project</a></div>
         </div>
         <div className="sheet-art"><Visual id={s.sketch} /></div>
       </section>

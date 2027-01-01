@@ -1,14 +1,15 @@
 import Image from 'next/image';
 import SiteCompare from './Compare';
-import { brands, contact, company, steps, websites } from '../content';
+import { getCompany, getLogos, getSettings, getWebsites } from '../../lib/site';
 
 /* Websites on phone screens, for the homepage and the web development page. */
-export function WebsiteStrip() {
+export async function WebsiteStrip() {
+  const websites = (await getWebsites()).slice(0, 3);
   return (
     <ul className="strip">
       {websites.map((w, i) => (
         <li key={w.id}>
-          <SiteCompare id={w.id} phone at={[12, 9, 15][i]} />
+          <SiteCompare site={w} phone at={[12, 9, 15][i]} />
           <h3 className="t3">{w.name}</h3>
           <p>{w.kind}</p>
           <a className="link" href={w.url} target="_blank" rel="noopener">Visit the website<span className="vh"> of {w.name}</span></a>
@@ -19,20 +20,21 @@ export function WebsiteStrip() {
 }
 
 /* The same websites in full, for the work page. */
-export function Websites() {
+export async function Websites() {
+  const websites = await getWebsites();
   return (
     <div className="sites">
       {websites.map((w, i) => (
         <article key={w.id} id={w.id} className="site-row" aria-labelledby={`${w.id}-n`}>
-          <div className="site-screens"><SiteCompare id={w.id} at={[9, 7, 11][i]} sizes="(max-width: 900px) 94vw, 72vw" /><SiteCompare id={w.id} phone still at={0} sizes="18vw" /></div>
+          <div className="site-screens"><SiteCompare site={w} at={[9, 7, 11][i % 3]} sizes="(max-width: 900px) 94vw, 72vw" /><SiteCompare site={w} phone still at={0} sizes="18vw" /></div>
           <div className="site-info">
             <div><h3 id={`${w.id}-n`} className="t2">{w.name}</h3><p className="site-kind">{w.kind}</p></div>
             <div>
               <p className="lead">{w.text}</p>
-              {w.quote && <figure className="site-quote"><blockquote><p>&ldquo;{w.quote}&rdquo;</p></blockquote><figcaption><a href={w.quoteUrl} target="_blank" rel="noopener">{w.quoteBy}</a></figcaption></figure>}
+              {w.quote && <figure className="site-quote"><blockquote><p>&ldquo;{w.quote}&rdquo;</p></blockquote>{w.quoteBy && <figcaption>{w.quoteUrl ? <a href={w.quoteUrl} target="_blank" rel="noopener">{w.quoteBy}</a> : w.quoteBy}</figcaption>}</figure>}
               <p className="row"><a className="btn" href={w.url} target="_blank" rel="noopener">Visit the website</a>{w.artwork && <a className="link" href={w.artwork}>See their campaign artwork</a>}</p>
             </div>
-            <ul className="scope">{w.parts.map((p) => <li key={p}>{p}</li>)}</ul>
+            {w.parts.length > 0 && <ul className="scope">{w.parts.map((p) => <li key={p}>{p}</li>)}</ul>}
           </div>
         </article>
       ))}
@@ -61,7 +63,8 @@ export function Projects({ work, detail = false, row = false }) {
   );
 }
 
-export function Steps({ title = 'From first idea to final solution', className = '' }) {
+export async function Steps({ title = 'From first idea to final solution', className = '' }) {
+  const { steps } = (await getSettings()).about;
   return (
     <section className={`band ${className}`} aria-labelledby="steps-title">
       <div className="wide">
@@ -77,7 +80,9 @@ export function Steps({ title = 'From first idea to final solution', className =
 /* A continuous row of client logos. The list is laid four times and moves by one length, so it
    has no visible start; only the first is read aloud. Each logo is given the same area rather
    than the same height, so wide and round marks look equally large. */
-export function Brands() {
+export async function Brands() {
+  const brands = await getLogos();
+  if (!brands.length) return null;
   return (
     <div className="brands">
       <h2>Brands that trust us</h2>
@@ -85,7 +90,7 @@ export function Brands() {
         <div className="brands-track">
           {[0, 1, 2, 3].map((n) => (
             <ul key={n} aria-hidden={n > 0 || undefined}>
-              {brands.map((b) => <li key={b.name} style={{ '--k': Math.sqrt(b.w / b.h).toFixed(3) }}><Image src={b.src} width={b.w} height={b.h} alt={n ? '' : b.name} sizes="220px" loading="eager" /></li>)}
+              {brands.map((b) => <li key={b.src} style={{ '--k': Math.sqrt(b.w / b.h).toFixed(3) }}><Image src={b.src} width={b.w} height={b.h} alt={n ? '' : b.name} sizes="220px" loading="eager" /></li>)}
             </ul>
           ))}
         </div>
@@ -94,21 +99,22 @@ export function Brands() {
   );
 }
 
-export function ContactDetails() {
-  const nz = contact.phones.find((p) => p.tel.startsWith('+64'));
+export async function ContactDetails() {
+  const contact = await getCompany();
+  const main = contact.phones.filter((p) => !p.place);
   return (
     <dl className="facts">
       <div><dt>Email</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>
-      <div><dt>Call</dt><dd>{contact.phones.filter((p) => p !== nz).map((p) => <a key={p.tel} href={`tel:${p.tel}`}>{p.label}</a>)}</dd></div>
-      {nz && <div><dt>New Zealand</dt><dd><a href={`tel:${nz.tel}`}>{nz.label}</a></dd></div>}
-      <div><dt>Hours</dt><dd>{contact.hours}<span data-open-now></span></dd></div>
-      <div><dt>Office</dt><dd>{contact.address.map((l) => <span key={l}>{l}</span>)}<a href={company.maps} rel="noopener" target="_blank">Open in Google Maps</a></dd></div>
+      {main.length > 0 && <div><dt>Call</dt><dd>{main.map((p) => <a key={p.tel} href={`tel:${p.tel}`}>{p.label}</a>)}</dd></div>}
+      {contact.phones.filter((p) => p.place).map((p) => <div key={p.tel}><dt>{p.place}</dt><dd><a href={`tel:${p.tel}`}>{p.label}</a></dd></div>)}
+      <div><dt>Hours</dt><dd>{`${contact.days}, ${contact.hours}`}<span data-open-now={contact.open}></span></dd></div>
+      <div><dt>Office</dt><dd>{contact.address.map((l) => <span key={l}>{l}</span>)}<a href={contact.maps} rel="noopener" target="_blank">Open in Google Maps</a></dd></div>
     </dl>
   );
 }
 
 /* The last word on inner pages. Reaching for the button finishes the website beside it. */
-export function Closing({ title, text, href = '/contact', label = 'Get a quote', site = 'lotus', children }) {
+export function Closing({ title, text, href = '/contact', label = 'Start a project', site = 'lotus', children }) {
   return (
     <section className="closing on-ivory" aria-label="Get in touch">
       <div className="wide">
