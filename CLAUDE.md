@@ -45,7 +45,7 @@ Treat motion as part of the website's storytelling and visual identity, not as d
 For new website designs and major redesigns, selectively consult:
 
 - https://www.awwwards.com/ for premium website experiences.
-- https://godly.website/ for distinc`tive layouts and visual direction.
+- https://godly.website/ for distinctive layouts and visual direction.
 - https://tympanus.net/codrops/ for creative animation techniques.
 - https://21st.dev/ for interactive UI components.
 - https://gsap.com/showcase/ for advanced motion design.

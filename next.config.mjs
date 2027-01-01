@@ -25,7 +25,8 @@ const nextConfig = {
   // The admin must never be framed by another site or indexed.
   async headers() {
     // Hosting addresses show the same pages as amirait.com, so search engines are told to skip them.
-    const temporary = { source: '/:path*', has: [{ type: 'host', value: '.+\\.(vercel\\.app|onrender\\.com|netlify\\.app)' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] };
+    // amirait.vercel.app is left open on purpose; its canonical links still name www.amirait.com.
+    const temporary = { source: '/:path*', has: [{ type: 'host', value: '(?!amirait\\.vercel\\.app$).+\\.(vercel\\.app|onrender\\.com|netlify\\.app)' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] };
     return [temporary, ...['/admin/:path*', '/api/admin/:path*'].map((source) => ({
       source,
       headers: [
